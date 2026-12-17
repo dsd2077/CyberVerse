@@ -62,6 +62,7 @@ services:
       - OPPER_API_KEY=${OPPER_API_KEY:-}
       - BF16_API_KEY=${BF16_API_KEY:-}
       - WORLDROUTER_API_KEY=${WORLDROUTER_API_KEY:-}
+      - HOPSCOTCH_API_KEY=${HOPSCOTCH_API_KEY:-}
       - CYBERVERSE_DATA_DIR=/app/data
     volumes:
       - ../checkpoints:/app/checkpoints

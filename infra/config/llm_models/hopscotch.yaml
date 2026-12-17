@@ -1,0 +1,6 @@
+hopscotch:
+    plugin_class: "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    api_key: "${HOPSCOTCH_API_KEY}"
+    base_url: "https://api.hopscotchlabs.ai/v1"
+    model: "z-ai/glm-5.3"
+    temperature: 0.7

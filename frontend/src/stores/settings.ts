@@ -23,6 +23,7 @@ export const useSettingsStore = defineStore('settings', () => {
       s.model_providers?.opper_api_key ||
       s.model_providers?.bf16_api_key ||
       s.model_providers?.worldrouter_api_key ||
+      s.model_providers?.hopscotch_api_key ||
       s.doubao.api_key ||
       s.doubao.access_token
     )
