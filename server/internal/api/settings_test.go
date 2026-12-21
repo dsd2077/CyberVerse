@@ -17,6 +17,10 @@ func TestGetSettingsMasksSecrets(t *testing.T) {
 	const uberLLMKey = "ull-uberllm-super-secret-123456"
 	const runcrateKey = "rc_runcrate-super-secret-123456"
 	const morseKey = "sk-morse-super-secret-123456"
+	const atlaraKey = "atlara-super-secret-123456"
+	const requestyKey = "rqsty-requesty-super-secret-123456"
+	const opperKey = "opper-super-secret-123456"
+	const bf16Key = "sk-bf16-super-secret-123456"
 	const worldRouterKey = "sk-worldrouter-super-secret-123456"
 	const liveKitSecret = "livekit-secret-value-123456"
 	t.Setenv("DASHSCOPE_API_KEY", dashScopeKey)
@@ -26,6 +30,10 @@ func TestGetSettingsMasksSecrets(t *testing.T) {
 	t.Setenv("UBERLLM_API_KEY", uberLLMKey)
 	t.Setenv("RUNCRATE_API_KEY", runcrateKey)
 	t.Setenv("MORSE_API_KEY", morseKey)
+	t.Setenv("ATLARA_API_KEY", atlaraKey)
+	t.Setenv("REQUESTY_API_KEY", requestyKey)
+	t.Setenv("OPPER_API_KEY", opperKey)
+	t.Setenv("BF16_API_KEY", bf16Key)
 	t.Setenv("WORLDROUTER_API_KEY", worldRouterKey)
 	t.Setenv("LIVEKIT_API_SECRET", liveKitSecret)
 
@@ -65,6 +73,18 @@ func TestGetSettingsMasksSecrets(t *testing.T) {
 	if strings.Contains(w.Body.String(), morseKey) {
 		t.Error("GET /settings leaked MORSE_API_KEY in full")
 	}
+	if strings.Contains(w.Body.String(), atlaraKey) {
+		t.Error("GET /settings leaked ATLARA_API_KEY in full")
+	}
+	if strings.Contains(w.Body.String(), requestyKey) {
+		t.Error("GET /settings leaked REQUESTY_API_KEY in full")
+	}
+	if strings.Contains(w.Body.String(), opperKey) {
+		t.Error("GET /settings leaked OPPER_API_KEY in full")
+	}
+	if strings.Contains(w.Body.String(), bf16Key) {
+		t.Error("GET /settings leaked BF16_API_KEY in full")
+	}
 	if strings.Contains(w.Body.String(), worldRouterKey) {
 		t.Error("GET /settings leaked WORLDROUTER_API_KEY in full")
 	}
@@ -81,6 +101,10 @@ func TestGetSettingsMasksSecrets(t *testing.T) {
 		"uberllm_api_key":          resp.ModelProviders.UberLLMAPIKey,
 		"runcrate_api_key":         resp.ModelProviders.RuncrateAPIKey,
 		"morse_api_key":            resp.ModelProviders.MorseAPIKey,
+		"atlara_api_key":           resp.ModelProviders.AtlaraAPIKey,
+		"requesty_api_key":         resp.ModelProviders.RequestyAPIKey,
+		"opper_api_key":            resp.ModelProviders.OpperAPIKey,
+		"bf16_api_key":             resp.ModelProviders.BF16APIKey,
 		"worldrouter_api_key":      resp.ModelProviders.WorldRouterAPIKey,
 		"llm.api_key":              resp.LLM.APIKey,
 		"livekit.api_secret":       resp.LiveKit.APISecret,

@@ -41,6 +41,31 @@ class TestOpenAILLMPlugin:
         assert plugin.model == "deepseek-ai/deepseek-v4-flash"
 
     @pytest.mark.asyncio
+    async def test_openai_can_use_environment_key(self, monkeypatch):
+        monkeypatch.setenv("OPENAI_API_KEY", "openai-only")
+        plugin = OpenAILLMPlugin()
+        await plugin.initialize(PluginConfig(plugin_name="llm.openai"))
+        try:
+            assert plugin.client.api_key == "openai-only"
+        finally:
+            await plugin.client.close()
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("key", [None, "", "  ", "${BF16_API_KEY}"])
+    async def test_bf16_without_key_never_uses_openai_credentials(self, monkeypatch, key):
+        monkeypatch.setenv("OPENAI_API_KEY", "openai-only")
+        plugin = OpenAILLMPlugin()
+        config = PluginConfig(
+            plugin_name="llm.bf16",
+            params={"api_key": key, "base_url": "https://api.bf16.ai/v1"},
+        )
+        with patch("openai.AsyncOpenAI") as client:
+            await plugin.initialize(config)
+            client.assert_not_called()
+            with pytest.raises(RuntimeError, match="API key"):
+                await anext(plugin.generate_stream([{"role": "user", "content": "Hi"}]))
+
+    @pytest.mark.asyncio
     async def test_generate_stream_with_mock(self):
         plugin = OpenAILLMPlugin()
         plugin.client = MagicMock()

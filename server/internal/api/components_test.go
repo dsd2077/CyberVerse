@@ -93,6 +93,30 @@ func TestDisplayComponentNameMorse(t *testing.T) {
 	}
 }
 
+func TestDisplayComponentNameAtlara(t *testing.T) {
+	if got := displayComponentName("atlara"); got != "Atlara" {
+		t.Fatalf("expected Atlara, got %q", got)
+	}
+}
+
+func TestDisplayComponentNameRequesty(t *testing.T) {
+	if got := displayComponentName("requesty"); got != "Requesty" {
+		t.Fatalf("expected Requesty, got %q", got)
+	}
+}
+
+func TestDisplayComponentNameOpper(t *testing.T) {
+	if got := displayComponentName("opper"); got != "Opper" {
+		t.Fatalf("expected Opper, got %q", got)
+	}
+}
+
+func TestDisplayComponentNameBF16(t *testing.T) {
+	if got := displayComponentName("bf16"); got != "bf16.ai" {
+		t.Fatalf("expected bf16.ai, got %q", got)
+	}
+}
+
 func TestDisplayComponentNameWorldRouter(t *testing.T) {
 	if got := displayComponentName("worldrouter"); got != "WorldRouter" {
 		t.Fatalf("expected WorldRouter, got %q", got)

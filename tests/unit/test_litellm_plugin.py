@@ -1,4 +1,5 @@
 """Tests for LiteLLM LLM plugin with mocked litellm client."""
+import json
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -163,6 +164,89 @@ class TestLiteLLMPlugin:
             call_kwargs = mock_acomp.call_args.kwargs
             assert "api_key" not in call_kwargs
             assert "api_base" not in call_kwargs
+
+    @pytest.mark.asyncio
+    async def test_formats_image_messages_for_acompletion(self):
+        plugin = LiteLLMPlugin()
+        plugin.model = "anthropic/claude-sonnet-4-6"
+
+        async def empty_stream():
+            return
+            yield
+
+        with patch("litellm.acompletion", new_callable=AsyncMock) as mock_acomp:
+            mock_acomp.return_value = empty_stream()
+
+            messages = [
+                {
+                    "role": "user",
+                    "content": "What is visible?",
+                    "images": [
+                        {
+                            "data": b"\xff\xd8\xff",
+                            "mime_type": "image/jpeg",
+                        }
+                    ],
+                }
+            ]
+            async for _ in plugin.generate_stream(messages):
+                pass
+
+            sent_messages = mock_acomp.call_args.kwargs["messages"]
+            assert len(sent_messages) == 1
+            assert "images" not in sent_messages[0]
+            assert sent_messages[0]["role"] == "user"
+            assert sent_messages[0]["content"] == [
+                {"type": "text", "text": "What is visible?"},
+                {
+                    "type": "image_url",
+                    "image_url": {"url": "data:image/jpeg;base64,/9j/"},
+                },
+            ]
+            # Verify the payload is JSON-serializable (no raw bytes left over).
+            json.dumps(sent_messages)
+
+    @pytest.mark.asyncio
+    async def test_formats_image_only_and_preencoded_messages(self):
+        plugin = LiteLLMPlugin()
+        plugin.model = "gpt-4o"
+
+        async def empty_stream():
+            return
+            yield
+
+        with patch("litellm.acompletion", new_callable=AsyncMock) as mock_acomp:
+            mock_acomp.return_value = empty_stream()
+
+            messages = [
+                {
+                    "role": "user",
+                    "content": "",
+                    "images": [
+                        {"data": b"\x89PNG", "mime_type": "image/png"},
+                        {"data": "AAAA", "mime_type": ""},
+                    ],
+                }
+            ]
+            async for _ in plugin.generate_stream(messages):
+                pass
+
+            sent_messages = mock_acomp.call_args.kwargs["messages"]
+            assert sent_messages == [
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "image_url",
+                            "image_url": {"url": "data:image/png;base64,iVBORw=="},
+                        },
+                        {
+                            "type": "image_url",
+                            "image_url": {"url": "data:image/jpeg;base64,AAAA"},
+                        },
+                    ],
+                }
+            ]
 
     @pytest.mark.asyncio
     async def test_shutdown(self):

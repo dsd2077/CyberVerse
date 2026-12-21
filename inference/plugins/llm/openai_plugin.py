@@ -22,13 +22,18 @@ class OpenAILLMPlugin(LLMPlugin):
     async def initialize(self, config: PluginConfig) -> None:
         from openai import AsyncOpenAI
 
-        env_base_url = (
-            os.environ.get("OPENAI_BASE_URL")
-            if config.plugin_name == "llm.openai"
-            else ""
-        )
+        is_openai = config.plugin_name == "llm.openai"
+        api_key = config.params.get("api_key")
+        # The SDK falls back to OPENAI_API_KEY for None, even on third-party hosts.
+        if not is_openai and (
+            not isinstance(api_key, str) or not api_key.strip() or api_key.startswith("${")
+        ):
+            self.client = None
+            return
+
+        env_base_url = os.environ.get("OPENAI_BASE_URL") if is_openai else ""
         base_url = env_base_url or config.params.get("base_url")
-        client_kwargs = {"api_key": config.params.get("api_key")}
+        client_kwargs = {"api_key": api_key}
         if base_url:
             client_kwargs["base_url"] = base_url
         self.client = AsyncOpenAI(**client_kwargs)
@@ -66,6 +71,9 @@ class OpenAILLMPlugin(LLMPlugin):
     async def generate_stream(
         self, messages: list[dict]
     ) -> AsyncIterator[LLMResponseChunk]:
+        if self.client is None:
+            raise RuntimeError("No API key configured for the selected LLM provider")
+
         full_messages = [self._format_message(message) for message in messages]
         has_system_message = any(message.get("role") == "system" for message in full_messages)
         if self.system_prompt and not has_system_message:

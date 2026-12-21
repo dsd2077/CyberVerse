@@ -26,6 +26,10 @@
 <td width="180"><a href="https://passport.compshare.cn/register?referral_code=IBmJcGPVu1RF78dMihkQCX"><img src="https://www.compshare.cn/logo-compshare.png" alt="优云智算" width="150"></a></td>
 <td>感谢优云智算赞助 CyberVerse！优云智算是 UCloud 旗下 AI 云平台，提供 GPU 云算力租赁与模型 API 服务。<strong>其中，GPU 云算力租赁是优云智算的核心服务：面向模型、算法和应用开发者提供秒级启动、流体计费的 GPU 实例。</strong>同时，优云智算还提供国内外主流模型的一站式 API 接入，支持 Claude Code、Codex 及 API 调用。欢迎通过<a href="https://passport.compshare.cn/register?referral_code=IBmJcGPVu1RF78dMihkQCX">此邀请链接</a>注册。</td>
 </tr>
+<tr>
+<td width="180" align="center"><a href="https://www.vidu.cn/vidu-stream"><img src="docs/assets/vidu-s.svg" alt="Vidu S" width="150"></a></td>
+<td>感谢 <a href="https://www.vidu.cn/vidu-stream">Vidu S</a> 赞助 CyberVerse！Vidu S 系列模型支持实时数字人交互和视频编辑。<strong>只需一张角色图，Vidu S 就能让画中人物开口说话，口型、表情和动作随语音自然变化。</strong>在 CyberVerse 中，你可以设定角色的性格、选择音色，再通过 Vidu 的云端 API 与角色实时对话，无需本地 GPU。</td>
+</tr>
 </table>
 
 </details>
@@ -217,6 +221,47 @@ MORSE_API_KEY=your_morse_api_key
 
 内置的 `morse` LLM provider 使用 `https://inference.trymorse.ai/v1` 和
 `z-ai/glm-5.3-flash-uncensored`。在 LLM 组件中选择 `morse` 即可，
+现有默认配置保持不变。
+
+或者使用 Atlara：本地优先的 OpenAI 兼容 API，一个密钥即可使用开源模型
+（DeepSeek、GLM、Qwen）及 Claude、GPT、Gemini（密钥在 https://cloud.atlara.ai 获取）：
+
+```env
+ATLARA_API_KEY=your_atlara_api_key
+```
+
+内置的 `atlara` LLM provider 使用 `https://api.atlara.ai/v1` 和
+`DeepSeek-V4.1-Flash`。在 LLM 组件中选择 `atlara` 即可，现有默认配置保持不变。
+
+或者使用 Requesty 的 OpenAI 兼容 LLM：
+
+```env
+REQUESTY_API_KEY=your_requesty_api_key
+```
+
+内置的 `requesty` LLM provider 使用 `https://router.requesty.ai/v1` 和
+`openai/gpt-5.4-mini`。在角色的 LLM 组件中选择 `requesty` 即可，
+现有默认配置保持不变。
+
+或者使用 Opper：欧洲的 AI 网关，一个 OpenAI 兼容密钥即可使用 700+ 模型
+（密钥在 https://platform.opper.ai 获取）：
+
+```env
+OPPER_API_KEY=your_opper_api_key
+```
+
+内置的 `opper` LLM provider 使用 `https://api.opper.ai/v3/compat` 和
+`gpt-5.4-mini`。在角色的 LLM 组件中选择 `opper` 即可，
+现有默认配置保持不变。
+
+或者使用 bf16.ai 的 OpenAI 兼容 LLM（密钥在 https://bf16.ai 获取）：
+
+```env
+BF16_API_KEY=your_bf16_api_key
+```
+
+内置的 `bf16` LLM provider 使用 `https://api.bf16.ai/v1` 和
+`deepseek/deepseek-v4.1-flash-uncensored`。在角色的 LLM 组件中选择 `bf16` 即可，
 现有默认配置保持不变。
 
 或者使用 WorldRouter 的 OpenAI 兼容 LLM：

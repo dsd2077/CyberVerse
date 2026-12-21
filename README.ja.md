@@ -26,6 +26,10 @@
 <td width="180"><a href="https://passport.compshare.cn/register?referral_code=IBmJcGPVu1RF78dMihkQCX"><img src="https://www.compshare.cn/logo-compshare.png" alt="Compshare" width="150"></a></td>
 <td>CyberVerse をご支援いただいている Compshare（优云智算）に感謝します！Compshare は UCloud 傘下の AI クラウドプラットフォームで、オンデマンド GPU レンタルとモデル API サービスを提供しています。<strong>中核となる GPU レンタルサービスでは、モデル・アルゴリズム・アプリケーション開発者向けに、迅速に起動でき、使用量に応じて課金される GPU インスタンスを提供しています。</strong>また、国内外の主要モデルにワンストップでアクセスでき、Claude Code、Codex、API からの利用に対応しています。<a href="https://passport.compshare.cn/register?referral_code=IBmJcGPVu1RF78dMihkQCX">こちらの招待リンクから登録できます</a>。</td>
 </tr>
+<tr>
+<td width="180" align="center"><a href="https://www.vidu.cn/vidu-stream"><img src="docs/assets/vidu-s.svg" alt="Vidu S" width="150"></a></td>
+<td>CyberVerse をご支援いただいている <a href="https://www.vidu.cn/vidu-stream">Vidu S</a> に感謝します！Vidu S シリーズは、デジタルヒューマンとのリアルタイム対話や動画編集に対応しています。<strong>Vidu S は、1 枚の画像から、話し声に合わせて口元や表情、しぐさが自然に変化するデジタルヒューマンを生成します。</strong>CyberVerse では、キャラクターの性格を設定し、声を選んで、Vidu のクラウド API を通じてリアルタイムに会話できます。ローカル GPU は不要です。</td>
+</tr>
 </table>
 
 </details>

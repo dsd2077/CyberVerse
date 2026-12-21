@@ -46,8 +46,19 @@ RUNCRATE_API_KEY=your_runcrate_api_key
 # Morse private OpenAI-compatible LLM models, including uncensored ones.
 MORSE_API_KEY=your_morse_api_key
 
+# Atlara local-first OpenAI-compatible API (open models, Claude, GPT, Gemini).
+ATLARA_API_KEY=your_atlara_api_key
+
+# Requesty OpenAI-compatible LLM models.
+REQUESTY_API_KEY=your_requesty_api_key
+
+# Opper European AI gateway with OpenAI-compatible LLM models.
+OPPER_API_KEY=your_opper_api_key
+
+# bf16.ai OpenAI-compatible LLM models.
+# BF16_API_KEY=your_bf16_api_key
 # WorldRouter OpenAI-compatible LLM models (Claude, GPT, Gemini, DeepSeek, GLM and more).
-WORLDROUTER_API_KEY=your_worldrouter_api_key
+# WORLDROUTER_API_KEY=your_worldrouter_api_key
 
 # Digital human providers
 

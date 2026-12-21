@@ -2,7 +2,7 @@ from typing import AsyncIterator
 
 from inference.core.types import LLMResponseChunk, PluginConfig
 from inference.plugins.llm.base import LLMPlugin
-from inference.plugins.llm.openai_plugin import SENTENCE_ENDERS
+from inference.plugins.llm.openai_plugin import SENTENCE_ENDERS, OpenAILLMPlugin
 
 
 class LiteLLMPlugin(LLMPlugin):
@@ -30,7 +30,9 @@ class LiteLLMPlugin(LLMPlugin):
     ) -> AsyncIterator[LLMResponseChunk]:
         import litellm
 
-        full_messages = list(messages)
+        full_messages = [
+            OpenAILLMPlugin._format_message(message) for message in messages
+        ]
         has_system = any(m.get("role") == "system" for m in full_messages)
         if self.system_prompt and not has_system:
             full_messages = [{"role": "system", "content": self.system_prompt}] + full_messages

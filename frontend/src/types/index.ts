@@ -182,6 +182,10 @@ export interface ModelProviderSettings {
   uberllm_api_key: string
   runcrate_api_key: string
   morse_api_key: string
+  atlara_api_key: string
+  requesty_api_key: string
+  opper_api_key: string
+  bf16_api_key: string
   worldrouter_api_key: string
 }
 

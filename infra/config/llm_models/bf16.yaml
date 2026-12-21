@@ -1,0 +1,6 @@
+bf16:
+    plugin_class: "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    api_key: "${BF16_API_KEY}"
+    base_url: "https://api.bf16.ai/v1"
+    model: "deepseek/deepseek-v4.1-flash-uncensored"
+    temperature: 0.7

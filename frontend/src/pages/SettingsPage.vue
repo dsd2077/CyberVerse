@@ -29,6 +29,10 @@ function defaultSettings(): Settings {
       uberllm_api_key: '',
       runcrate_api_key: '',
       morse_api_key: '',
+      atlara_api_key: '',
+      requesty_api_key: '',
+      opper_api_key: '',
+      bf16_api_key: '',
       worldrouter_api_key: '',
     },
     inference: { grpc_addr: 'localhost:50051' },
@@ -48,6 +52,10 @@ function normalizeSettings(data?: LegacySettings): Settings {
       uberllm_api_key: data?.model_providers?.uberllm_api_key || '',
       runcrate_api_key: data?.model_providers?.runcrate_api_key || '',
       morse_api_key: data?.model_providers?.morse_api_key || '',
+      atlara_api_key: data?.model_providers?.atlara_api_key || '',
+      requesty_api_key: data?.model_providers?.requesty_api_key || '',
+      opper_api_key: data?.model_providers?.opper_api_key || '',
+      bf16_api_key: data?.model_providers?.bf16_api_key || '',
       worldrouter_api_key: data?.model_providers?.worldrouter_api_key || '',
     },
     inference: { ...defaults.inference, ...data?.inference },
@@ -307,6 +315,82 @@ async function test() {
               />
               <button @click="toggleShow('worldrouter_key')" class="absolute right-3 top-1/2 -translate-y-1/2 text-cv-text-muted hover:text-cv-text cursor-pointer text-xs">
                 {{ showTokens['worldrouter_key'] ? t('common.hide') : t('common.show') }}
+              </button>
+            </div>
+          </label>
+        </section>
+
+        <!-- Atlara -->
+        <section class="bg-cv-surface border border-cv-border rounded-cv-lg p-6">
+          <h3 class="text-sm font-semibold text-cv-text mb-4">Atlara</h3>
+          <label class="block">
+            <span class="text-[13px] text-cv-text-secondary">API Key</span>
+            <div class="relative mt-1.5">
+              <input
+                v-model="form.model_providers.atlara_api_key"
+                :type="showTokens['atlara_key'] ? 'text' : 'password'"
+                placeholder="sk-..."
+                class="w-full h-[42px] bg-cv-elevated border border-cv-border rounded-cv-md px-4 pr-10 text-sm text-cv-text placeholder:text-cv-text-muted focus:border-cv-accent focus:outline-none transition-all"
+              />
+              <button @click="toggleShow('atlara_key')" class="absolute right-3 top-1/2 -translate-y-1/2 text-cv-text-muted hover:text-cv-text cursor-pointer text-xs">
+                {{ showTokens['atlara_key'] ? t('common.hide') : t('common.show') }}
+              </button>
+            </div>
+          </label>
+        </section>
+
+        <!-- Requesty -->
+        <section class="bg-cv-surface border border-cv-border rounded-cv-lg p-6">
+          <h3 class="text-sm font-semibold text-cv-text mb-4">Requesty</h3>
+          <label class="block">
+            <span class="text-[13px] text-cv-text-secondary">API Key</span>
+            <div class="relative mt-1.5">
+              <input
+                v-model="form.model_providers.requesty_api_key"
+                :type="showTokens['requesty_key'] ? 'text' : 'password'"
+                placeholder="sk-..."
+                class="w-full h-[42px] bg-cv-elevated border border-cv-border rounded-cv-md px-4 pr-10 text-sm text-cv-text placeholder:text-cv-text-muted focus:border-cv-accent focus:outline-none transition-all"
+              />
+              <button @click="toggleShow('requesty_key')" class="absolute right-3 top-1/2 -translate-y-1/2 text-cv-text-muted hover:text-cv-text cursor-pointer text-xs">
+                {{ showTokens['requesty_key'] ? t('common.hide') : t('common.show') }}
+              </button>
+            </div>
+          </label>
+        </section>
+
+        <!-- Opper -->
+        <section class="bg-cv-surface border border-cv-border rounded-cv-lg p-6">
+          <h3 class="text-sm font-semibold text-cv-text mb-4">Opper</h3>
+          <label class="block">
+            <span class="text-[13px] text-cv-text-secondary">API Key</span>
+            <div class="relative mt-1.5">
+              <input
+                v-model="form.model_providers.opper_api_key"
+                :type="showTokens['opper_key'] ? 'text' : 'password'"
+                placeholder="..."
+                class="w-full h-[42px] bg-cv-elevated border border-cv-border rounded-cv-md px-4 pr-10 text-sm text-cv-text placeholder:text-cv-text-muted focus:border-cv-accent focus:outline-none transition-all"
+              />
+              <button @click="toggleShow('opper_key')" class="absolute right-3 top-1/2 -translate-y-1/2 text-cv-text-muted hover:text-cv-text cursor-pointer text-xs">
+                {{ showTokens['opper_key'] ? t('common.hide') : t('common.show') }}
+              </button>
+            </div>
+          </label>
+        </section>
+
+        <!-- bf16.ai -->
+        <section class="bg-cv-surface border border-cv-border rounded-cv-lg p-6">
+          <h3 class="text-sm font-semibold text-cv-text mb-4">bf16.ai</h3>
+          <label class="block">
+            <span class="text-[13px] text-cv-text-secondary">API Key</span>
+            <div class="relative mt-1.5">
+              <input
+                v-model="form.model_providers.bf16_api_key"
+                :type="showTokens['bf16_key'] ? 'text' : 'password'"
+                placeholder="sk-bf16-..."
+                class="w-full h-[42px] bg-cv-elevated border border-cv-border rounded-cv-md px-4 pr-10 text-sm text-cv-text placeholder:text-cv-text-muted focus:border-cv-accent focus:outline-none transition-all"
+              />
+              <button @click="toggleShow('bf16_key')" class="absolute right-3 top-1/2 -translate-y-1/2 text-cv-text-muted hover:text-cv-text cursor-pointer text-xs">
+                {{ showTokens['bf16_key'] ? t('common.hide') : t('common.show') }}
               </button>
             </div>
           </label>

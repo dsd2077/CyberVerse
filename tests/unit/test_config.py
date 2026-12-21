@@ -8,6 +8,18 @@ import pytest
 from inference.core.config import load_config
 
 
+def test_bf16_template_preserves_container_key(monkeypatch):
+    monkeypatch.setenv("BF16_API_KEY", "container-key")
+    config = load_config("infra/config/cyberverse.yaml")
+    assert config["inference"]["llm"]["bf16"]["api_key"] == "container-key"
+
+
+def test_worldrouter_template_preserves_container_key(monkeypatch):
+    monkeypatch.setenv("WORLDROUTER_API_KEY", "sk-worldrouter-test")
+    config = load_config("infra/config/cyberverse.yaml")
+    assert config["inference"]["llm"]["worldrouter"]["api_key"] == "sk-worldrouter-test"
+
+
 def test_load_config_basic():
     config = load_config("infra/config/cyberverse.yaml")
     assert config["server"]["http_port"] == 8080
@@ -69,6 +81,22 @@ def test_load_config_basic():
     assert morse["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
     assert morse["base_url"] == "https://inference.trymorse.ai/v1"
     assert morse["model"] == "z-ai/glm-5.3-flash-uncensored"
+    atlara = config["inference"]["llm"]["atlara"]
+    assert atlara["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    assert atlara["base_url"] == "https://api.atlara.ai/v1"
+    assert atlara["model"] == "DeepSeek-V4.1-Flash"
+    requesty = config["inference"]["llm"]["requesty"]
+    assert requesty["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    assert requesty["base_url"] == "https://router.requesty.ai/v1"
+    assert requesty["model"] == "openai/gpt-5.4-mini"
+    opper = config["inference"]["llm"]["opper"]
+    assert opper["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    assert opper["base_url"] == "https://api.opper.ai/v3/compat"
+    assert opper["model"] == "gpt-5.4-mini"
+    bf16 = config["inference"]["llm"]["bf16"]
+    assert bf16["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    assert bf16["base_url"] == "https://api.bf16.ai/v1"
+    assert bf16["model"] == "deepseek/deepseek-v4.1-flash-uncensored"
     worldrouter = config["inference"]["llm"]["worldrouter"]
     assert worldrouter["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
     assert worldrouter["base_url"] == "https://inference-api.worldrouter.ai/v1"

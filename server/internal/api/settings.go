@@ -48,6 +48,10 @@ type ModelProviderSettings struct {
 	UberLLMAPIKey          string `json:"uberllm_api_key"`
 	RuncrateAPIKey         string `json:"runcrate_api_key"`
 	MorseAPIKey            string `json:"morse_api_key"`
+	AtlaraAPIKey           string `json:"atlara_api_key"`
+	RequestyAPIKey         string `json:"requesty_api_key"`
+	OpperAPIKey            string `json:"opper_api_key"`
+	BF16APIKey             string `json:"bf16_api_key"`
 	WorldRouterAPIKey      string `json:"worldrouter_api_key"`
 }
 
@@ -145,6 +149,10 @@ var settingsFields = []settingsField{
 	{"UBERLLM_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.UberLLMAPIKey }},
 	{"RUNCRATE_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.RuncrateAPIKey }},
 	{"MORSE_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.MorseAPIKey }},
+	{"ATLARA_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.AtlaraAPIKey }},
+	{"REQUESTY_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.RequestyAPIKey }},
+	{"OPPER_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.OpperAPIKey }},
+	{"BF16_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.BF16APIKey }},
 	{"WORLDROUTER_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.WorldRouterAPIKey }},
 	{"GRPC_INFERENCE_ADDR", false, func(s *SettingsResponse) string { return s.Inference.GRPCAddr }},
 }
@@ -190,6 +198,10 @@ func (r *Router) handleGetSettings(w http.ResponseWriter, req *http.Request) {
 			UberLLMAPIKey:          os.Getenv("UBERLLM_API_KEY"),
 			RuncrateAPIKey:         os.Getenv("RUNCRATE_API_KEY"),
 			MorseAPIKey:            os.Getenv("MORSE_API_KEY"),
+			AtlaraAPIKey:           os.Getenv("ATLARA_API_KEY"),
+			RequestyAPIKey:         os.Getenv("REQUESTY_API_KEY"),
+			OpperAPIKey:            os.Getenv("OPPER_API_KEY"),
+			BF16APIKey:             os.Getenv("BF16_API_KEY"),
 			WorldRouterAPIKey:      os.Getenv("WORLDROUTER_API_KEY"),
 		},
 		LLM: LLMSettings{
@@ -222,6 +234,10 @@ func (r *Router) handleGetSettings(w http.ResponseWriter, req *http.Request) {
 	resp.ModelProviders.UberLLMAPIKey = maskSecret(resp.ModelProviders.UberLLMAPIKey)
 	resp.ModelProviders.RuncrateAPIKey = maskSecret(resp.ModelProviders.RuncrateAPIKey)
 	resp.ModelProviders.MorseAPIKey = maskSecret(resp.ModelProviders.MorseAPIKey)
+	resp.ModelProviders.AtlaraAPIKey = maskSecret(resp.ModelProviders.AtlaraAPIKey)
+	resp.ModelProviders.RequestyAPIKey = maskSecret(resp.ModelProviders.RequestyAPIKey)
+	resp.ModelProviders.OpperAPIKey = maskSecret(resp.ModelProviders.OpperAPIKey)
+	resp.ModelProviders.BF16APIKey = maskSecret(resp.ModelProviders.BF16APIKey)
 	resp.ModelProviders.WorldRouterAPIKey = maskSecret(resp.ModelProviders.WorldRouterAPIKey)
 	resp.LLM.APIKey = maskSecret(resp.LLM.APIKey)
 	writeJSON(w, http.StatusOK, resp)
