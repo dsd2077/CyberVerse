@@ -52,6 +52,7 @@ type ModelProviderSettings struct {
 	RequestyAPIKey         string `json:"requesty_api_key"`
 	OpperAPIKey            string `json:"opper_api_key"`
 	BF16APIKey             string `json:"bf16_api_key"`
+	WorldRouterAPIKey      string `json:"worldrouter_api_key"`
 }
 
 type LLMSettings struct {
@@ -152,6 +153,7 @@ var settingsFields = []settingsField{
 	{"REQUESTY_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.RequestyAPIKey }},
 	{"OPPER_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.OpperAPIKey }},
 	{"BF16_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.BF16APIKey }},
+	{"WORLDROUTER_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.WorldRouterAPIKey }},
 	{"GRPC_INFERENCE_ADDR", false, func(s *SettingsResponse) string { return s.Inference.GRPCAddr }},
 }
 
@@ -200,6 +202,7 @@ func (r *Router) handleGetSettings(w http.ResponseWriter, req *http.Request) {
 			RequestyAPIKey:         os.Getenv("REQUESTY_API_KEY"),
 			OpperAPIKey:            os.Getenv("OPPER_API_KEY"),
 			BF16APIKey:             os.Getenv("BF16_API_KEY"),
+			WorldRouterAPIKey:      os.Getenv("WORLDROUTER_API_KEY"),
 		},
 		LLM: LLMSettings{
 			APIKey:      os.Getenv("OPENAI_API_KEY"),
@@ -235,6 +238,7 @@ func (r *Router) handleGetSettings(w http.ResponseWriter, req *http.Request) {
 	resp.ModelProviders.RequestyAPIKey = maskSecret(resp.ModelProviders.RequestyAPIKey)
 	resp.ModelProviders.OpperAPIKey = maskSecret(resp.ModelProviders.OpperAPIKey)
 	resp.ModelProviders.BF16APIKey = maskSecret(resp.ModelProviders.BF16APIKey)
+	resp.ModelProviders.WorldRouterAPIKey = maskSecret(resp.ModelProviders.WorldRouterAPIKey)
 	resp.LLM.APIKey = maskSecret(resp.LLM.APIKey)
 	writeJSON(w, http.StatusOK, resp)
 }

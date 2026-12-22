@@ -57,6 +57,8 @@ OPPER_API_KEY=your_opper_api_key
 
 # bf16.ai OpenAI-compatible LLM models.
 # BF16_API_KEY=your_bf16_api_key
+# WorldRouter OpenAI-compatible LLM models (Claude, GPT, Gemini, DeepSeek, GLM and more).
+# WORLDROUTER_API_KEY=your_worldrouter_api_key
 
 # Digital human providers
 

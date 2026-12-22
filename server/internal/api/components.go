@@ -246,6 +246,8 @@ func displayComponentName(id string) string {
 		return "Opper"
 	case "bf16":
 		return "bf16.ai"
+	case "worldrouter":
+		return "WorldRouter"
 	case "whisper":
 		return "Whisper"
 	case "funasr":

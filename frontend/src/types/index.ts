@@ -186,6 +186,7 @@ export interface ModelProviderSettings {
   requesty_api_key: string
   opper_api_key: string
   bf16_api_key: string
+  worldrouter_api_key: string
 }
 
 export interface InferenceSettings {

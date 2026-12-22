@@ -21,6 +21,7 @@ func TestGetSettingsMasksSecrets(t *testing.T) {
 	const requestyKey = "rqsty-requesty-super-secret-123456"
 	const opperKey = "opper-super-secret-123456"
 	const bf16Key = "sk-bf16-super-secret-123456"
+	const worldRouterKey = "sk-worldrouter-super-secret-123456"
 	const liveKitSecret = "livekit-secret-value-123456"
 	t.Setenv("DASHSCOPE_API_KEY", dashScopeKey)
 	t.Setenv("OPENAI_API_KEY", openAIKey)
@@ -33,6 +34,7 @@ func TestGetSettingsMasksSecrets(t *testing.T) {
 	t.Setenv("REQUESTY_API_KEY", requestyKey)
 	t.Setenv("OPPER_API_KEY", opperKey)
 	t.Setenv("BF16_API_KEY", bf16Key)
+	t.Setenv("WORLDROUTER_API_KEY", worldRouterKey)
 	t.Setenv("LIVEKIT_API_SECRET", liveKitSecret)
 
 	r := newTestRouter()
@@ -83,6 +85,9 @@ func TestGetSettingsMasksSecrets(t *testing.T) {
 	if strings.Contains(w.Body.String(), bf16Key) {
 		t.Error("GET /settings leaked BF16_API_KEY in full")
 	}
+	if strings.Contains(w.Body.String(), worldRouterKey) {
+		t.Error("GET /settings leaked WORLDROUTER_API_KEY in full")
+	}
 	if strings.Contains(w.Body.String(), liveKitSecret) {
 		t.Error("GET /settings leaked LIVEKIT_API_SECRET in full")
 	}
@@ -100,6 +105,7 @@ func TestGetSettingsMasksSecrets(t *testing.T) {
 		"requesty_api_key":         resp.ModelProviders.RequestyAPIKey,
 		"opper_api_key":            resp.ModelProviders.OpperAPIKey,
 		"bf16_api_key":             resp.ModelProviders.BF16APIKey,
+		"worldrouter_api_key":      resp.ModelProviders.WorldRouterAPIKey,
 		"llm.api_key":              resp.LLM.APIKey,
 		"livekit.api_secret":       resp.LiveKit.APISecret,
 	} {
