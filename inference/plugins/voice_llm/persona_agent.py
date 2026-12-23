@@ -17,6 +17,7 @@ from inference.core.types import (
     VoiceLLMOutputEvent,
     VoiceLLMSessionConfig,
 )
+from inference.memory import RECALL_TOOL
 from inference.plugins.voice_llm.base import VoiceLLMPlugin
 from inference.plugins.voice_llm.persona.runtime import LocalTaskRuntime
 from inference.plugins.voice_llm.persona.supervisor import PendingSubAgentTask, PersonaSupervisor, SupervisorToolResult
@@ -131,6 +132,7 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
         self.model_plugins: dict[str, VoiceLLMPlugin] = {}
         self.omni_config: dict[str, Any] = {}
         self.shared_config: dict[str, Any] = {}
+        self.bind_memory = None
         self._model_plugin_lock = asyncio.Lock()
         self.task_runtime: LocalTaskRuntime | None = None
         self.supervisor: PersonaSupervisor | None = None
@@ -151,7 +153,8 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
         omni_config = config.shared.get("omni", {})
         if not isinstance(omni_config, dict):
             raise ValueError("persona provider requires shared omni config")
-        self.shared_config = config.shared
+        self.shared_config = config.shared.copy()
+        self.bind_memory = self.shared_config.pop("bind_memory", None)
         self.omni_config = omni_config
         self.model_provider = str(
             config.params.get("model_provider")
@@ -615,10 +618,13 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
     ) -> AsyncIterator[VoiceLLMOutputEvent]:
         session_config = session_config or VoiceLLMSessionConfig()
         model_plugin = await self._model_plugin_for_session(session_config)
+        memory = None
+        if self.bind_memory and self._provider_from_session(session_config) == "qwen_omni":
+            memory = self.bind_memory(session_config.memory_namespace)
         model_session_config = replace(
             session_config,
             system_prompt=self._persona_system_prompt(session_config),
-            tools=PERSONA_TOOL_DEFINITIONS,
+            tools=[*PERSONA_TOOL_DEFINITIONS, RECALL_TOOL] if memory else PERSONA_TOOL_DEFINITIONS,
             defer_response=True,
         )
         injected: asyncio.Queue[VoiceLLMInputEvent] = asyncio.Queue()
@@ -683,6 +689,8 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
                 except Exception:
                     logger.exception("persona typed-input pre-response routing failed")
                     response_instructions = None
+                if response_instructions is None and memory:
+                    response_instructions = await memory.recall(user_text) or None
                 if response_instructions is None:
                     yield input_event
                     continue
@@ -745,6 +753,12 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
                                 yield VoiceLLMOutputEvent(task_event=payload)
                             if clear_turn:
                                 turn_transcripts.clear()
+                        elif memory:
+                            knowledge, recalled = await asyncio.gather(
+                                self._rag_response_instructions(user_text, session_config),
+                                memory.recall(user_text),
+                            )
+                            response_instructions = "\n\n".join(filter(None, (knowledge, recalled)))
                         else:
                             response_instructions = await self._rag_response_instructions(user_text, session_config)
                     except Exception:
@@ -768,7 +782,9 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
                         turn_transcripts.clear()
 
                         try:
-                            if name in auto_tool_results:
+                            if memory and name == RECALL_TOOL.name:
+                                result = await memory.recall_tool(effective_call)
+                            elif name in auto_tool_results:
                                 result = auto_tool_results[name]
                             else:
                                 tool_result = await self._execute_tool(effective_call, session_config)

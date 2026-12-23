@@ -69,6 +69,7 @@ type PipelineConfig struct {
 	DefaultMode        string            `yaml:"default_mode"`
 	StreamingMode      string            `yaml:"streaming_mode"` // "direct" (default, P2P WebRTC) or "livekit"
 	VisualInput        VisualInputConfig `yaml:"visual_input,omitempty"`
+	Memory             MemoryConfig      `yaml:"memory,omitempty"`
 	RAG                RAGConfig         `yaml:"rag,omitempty"`
 	ICEServers         []ICEServer       `yaml:"ice_servers,omitempty"`
 	ICETCPPort         int               `yaml:"ice_tcp_port,omitempty"`      // Deprecated: use TURN instead
@@ -84,6 +85,13 @@ type PipelineConfig struct {
 	DefaultTTS         string            `yaml:"-"`
 	AvatarEnabled      *bool             `yaml:"-"`
 	AvatarIdleStrategy string            `yaml:"-"`
+}
+
+type MemoryConfig struct {
+	Enabled              bool   `yaml:"enabled"`
+	Provider             string `yaml:"provider"`
+	AllowSharedCharacter bool   `yaml:"allow_shared_character"`
+	TimeoutMS            int    `yaml:"timeout_ms"`
 }
 
 type RAGConfig struct {

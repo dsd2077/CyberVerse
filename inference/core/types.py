@@ -139,6 +139,7 @@ class VoiceLLMSessionConfig:
     dialog_context: list[VoiceLLMDialogContextItem] = field(default_factory=list)
     tools: list[ToolDefinition] = field(default_factory=list)
     defer_response: bool = False
+    memory_namespace: str = ""
 
 
 @dataclass

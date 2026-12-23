@@ -1,0 +1,34 @@
+syntax = "proto3";
+package cyberverse;
+
+option go_package = "github.com/cyberverse/server/internal/pb";
+
+service MemoryService {
+  rpc Profile (MemoryProfileRequest) returns (MemoryContext);
+  rpc Recall (MemoryRecallRequest) returns (MemoryContext);
+  rpc Ingest (MemoryTurn) returns (MemoryReceipt);
+}
+
+message MemoryProfileRequest {
+  string namespace = 1;
+}
+
+message MemoryRecallRequest {
+  string namespace = 1;
+  string query = 2;
+}
+
+message MemoryContext {
+  string text = 1;
+}
+
+message MemoryTurn {
+  string namespace = 1;
+  string session_id = 2;
+  string user_message = 3;
+  string assistant_message = 4;
+}
+
+message MemoryReceipt {
+  string source_id = 1;
+}
