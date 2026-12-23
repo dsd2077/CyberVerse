@@ -20,6 +20,14 @@ def test_worldrouter_template_preserves_container_key(monkeypatch):
     assert config["inference"]["llm"]["worldrouter"]["api_key"] == "sk-worldrouter-test"
 
 
+def test_hopscotch_template_preserves_container_key(monkeypatch):
+    monkeypatch.setenv("HOPSCOTCH_API_KEY", "hs-hopscotch-test")
+    monkeypatch.setenv("WORLDROUTER_API_KEY", "sk-worldrouter-test")
+    config = load_config("infra/config/cyberverse.yaml")
+    assert config["inference"]["llm"]["hopscotch"]["api_key"] == "hs-hopscotch-test"
+    assert config["inference"]["llm"]["worldrouter"]["api_key"] == "sk-worldrouter-test"
+
+
 def test_load_config_basic():
     config = load_config("infra/config/cyberverse.yaml")
     assert config["server"]["http_port"] == 8080
@@ -101,6 +109,10 @@ def test_load_config_basic():
     assert worldrouter["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
     assert worldrouter["base_url"] == "https://inference-api.worldrouter.ai/v1"
     assert worldrouter["model"] == "claude-opus-5-5:value-lite"
+    hopscotch = config["inference"]["llm"]["hopscotch"]
+    assert hopscotch["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    assert hopscotch["base_url"] == "https://api.hopscotchlabs.ai/v1"
+    assert hopscotch["model"] == "z-ai/glm-5.3"
     assert "ws_url" not in config["inference"]["tts"]["qwen"]
     assert "ws_url" not in config["inference"]["asr"]["qwen"]
 

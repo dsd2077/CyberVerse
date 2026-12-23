@@ -274,6 +274,17 @@ WORLDROUTER_API_KEY=your_worldrouter_api_key
 `claude-opus-5-5:value-lite`。在角色的 LLM 组件中选择 `worldrouter` 即可，
 现有默认配置保持不变。
 
+或者使用 Hopscotch 的 OpenAI 兼容 LLM：
+
+```env
+HOPSCOTCH_API_KEY=your_hopscotch_api_key
+```
+
+内置的 `hopscotch` LLM provider 使用 `https://api.hopscotchlabs.ai/v1` 和
+`z-ai/glm-5.3`。模型 ID 格式为 `provider/model`，可在
+https://platform.hopscotchlabs.ai/keys 创建 API Key。在角色的 LLM 组件中选择 `hopscotch` 即可，
+现有默认配置保持不变。
+
 豆包语音：按照 [火山引擎快速入门](https://www.volcengine.com/docs/6561/2119699?lang=zh) 获取 **App ID** / **API Key**，并填入 `DOUBAO_APP_ID` / `DOUBAO_ACCESS_TOKEN`。
 
 服务启动后，你也可以在 Web UI 的 **`/settings`** 页面修改 API Key 和服务端点，而不必只依赖编辑 `config/env`。
