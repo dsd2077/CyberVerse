@@ -24,6 +24,7 @@ func voiceLLMConfigPB(config VoiceLLMSessionConfig) *pb.VoiceLLMConfig {
 		CharacterId:     config.CharacterID,
 		CharacterDir:    config.CharacterDir,
 		MemoryNamespace: config.MemoryNamespace,
+		ProfilePending:  config.ProfilePending,
 		SystemPrompt:    config.SystemPrompt,
 		Voice:           config.Voice,
 		BotName:         config.BotName,

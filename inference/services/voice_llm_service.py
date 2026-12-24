@@ -38,6 +38,7 @@ def _session_config_from_pb(cfg: voice_llm_pb2.VoiceLLMConfig) -> VoiceLLMSessio
         character_id=getattr(cfg, "character_id", ""),
         character_dir=getattr(cfg, "character_dir", ""),
         memory_namespace=getattr(cfg, "memory_namespace", ""),
+        profile_pending=getattr(cfg, "profile_pending", False),
         system_prompt=cfg.system_prompt,
         voice=cfg.voice,
         bot_name=cfg.bot_name,

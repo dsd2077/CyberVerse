@@ -82,7 +82,7 @@ async def test_recall_tool_broadens_search_in_the_same_namespace(backend):
     assert first_path == second_path == "/ns/alice:coach/search"
     assert (hook["searchMode"], hook["limit"]) == ("memories", 5)
     assert (tool["searchMode"], tool["limit"]) == ("hybrid", 10)
-    assert hook["threshold"] > tool["threshold"]
+    assert hook["threshold"] == tool["threshold"] == 0.3
     assert hook["include"] == tool["include"] == {"related": True}
 
 

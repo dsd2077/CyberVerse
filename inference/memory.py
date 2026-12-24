@@ -56,7 +56,7 @@ class SupermemoryProvider:
         self,
         query: str,
         *,
-        threshold: float = 0.7,
+        threshold: float = 0.3,
         limit: int = 5,
         related: bool = True,
         hybrid: bool = False,
@@ -95,7 +95,7 @@ class SupermemoryProvider:
         if set(call.arguments) != {"query"} or not isinstance(query, str) or not query.strip():
             result = {"ok": False, "error": "Provide only a nonempty query."}
         else:
-            matches = await self.recall(query, threshold=0.3, limit=10, hybrid=True)
+            matches = await self.recall(query, limit=10, hybrid=True)
             result = {"ok": True, "results": matches}
         return ToolResult(id=call.id, name=call.name, result=result)
 

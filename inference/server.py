@@ -80,7 +80,7 @@ class InferenceServer:
             client = create_memory_client(self.config)
             if client is not None:
                 settings = self.config["pipeline"]["memory"]
-                self.memory = MemoryGRPCService(client, settings.get("timeout_ms", 750))
+                self.memory = MemoryGRPCService(client, settings.get("timeout_ms", 0))
         except Exception:  # noqa: BLE001 - optional provider setup must not prevent startup
             logger.warning("Memory disabled. Check the supermemory extra, provider and API key.")
         self.rank = int(os.environ.get("RANK", "0"))

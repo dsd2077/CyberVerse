@@ -2,6 +2,7 @@ import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
+import grpc
 import pytest
 
 from inference.core.types import (
@@ -83,6 +84,43 @@ async def test_persona_recall_and_tool_use_the_session_scope(spoken):
         "hybrid",
     ]
     assert not client.add.called
+
+
+async def test_profile_failure_is_distinct_from_an_empty_profile():
+    client = AsyncMock()
+    client.profile.side_effect = asyncio.TimeoutError()
+    service = MemoryGRPCService(client)
+    context = AsyncMock()
+    context.abort.side_effect = grpc.RpcError()
+    with pytest.raises(grpc.RpcError):
+        await service.Profile(memory_pb2.MemoryProfileRequest(namespace=NAMESPACE), context)
+    assert context.abort.await_args.args[0] == grpc.StatusCode.UNAVAILABLE
+
+
+async def test_live_voice_recovers_profile_without_reconnecting():
+    provider = AsyncMock()
+    provider.profile.side_effect = [asyncio.TimeoutError(), {"static": ["likes tea"]}]
+    provider.recall.return_value = [{"memory": "breakfast"}]
+    persona = PersonaAgentPlugin()
+    persona.bind_memory = lambda _: ConversationMemory(provider, timeout=1)
+
+    async def inputs():
+        yield VoiceLLMInputEvent(audio=b"audio")
+
+    async def converse(stream, session_config):
+        await anext(stream)
+        for i in range(3):
+            yield VoiceLLMOutputEvent(user_transcript="What should I drink?")
+            instructions = (await anext(stream)).response_instructions
+            assert "breakfast" in instructions
+            assert ("likes tea" in instructions) == (i > 0)
+            yield VoiceLLMOutputEvent(transcript="Tea?", is_final=True)
+
+    persona.model_plugins["qwen_omni"] = SimpleNamespace(converse_stream=converse)
+    config = VoiceLLMSessionConfig(memory_namespace=NAMESPACE, profile_pending=True)
+    outputs = [event async for event in persona.converse_stream(inputs(), config)]
+    assert sum(event.is_final for event in outputs) == 3
+    assert provider.profile.await_count == 2
 
 
 async def test_stalled_memory_preserves_persona_knowledge_and_tool_errors_are_safe():

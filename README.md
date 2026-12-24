@@ -114,14 +114,14 @@ memory:
     enabled: true
     provider: supermemory
     allow_shared_character: false
-    timeout_ms: 750
+    timeout_ms: 3000
 ```
 
 The server derives a stable namespace from the character and owner. Kanshan uses the browser's anonymous owner identity. Other characters currently have no owner, so memory stays off for them unless you enable `allow_shared_character`. Only do this on a single-user instance or when everyone using a character should share its memories. Kanshan always requires an owner.
 
-- Standard chat loads a profile once per session and searches memories alongside character knowledge before each reply.
-- PersonaAgent reuses the session profile across voice reconnects. Qwen Omni also supports automatic recall on ordinary spoken and typed turns and a broader model-requested `recall` tool. Other voice backends receive the profile and save completed exchanges.
-- Both paths append completed exchanges in the background. Interrupted replies and greetings are excluded. Reads time out without blocking the conversation indefinitely. Writes are best effort, with a queue of 16 turns per session and no automatic retries. Local history and character knowledge remain independent.
+- Standard chat searches memories alongside character knowledge before each reply. It caches the first successful profile lookup for the session, even if the profile is empty. If a lookup fails, the next turn tries again.
+- PersonaAgent reuses the session profile across voice reconnects. Qwen Omni also supports automatic recall on ordinary spoken and typed turns and a broader model-requested `recall` tool. If the initial profile lookup fails, Qwen Omni retries alongside recall during the live voice stream. Other voice backends retry when opening a new stream. All backends save completed exchanges.
+- Both paths append completed exchanges in the background. Interrupted replies and greetings are excluded. Reads time out after three seconds by default. Existing configurations with an explicit `timeout_ms` keep that value. Writes are best effort, with a queue of 16 turns per session and no automatic retries. Local history and character knowledge remain independent.
 
 #### Using the Python SDK directly
 
@@ -145,7 +145,7 @@ async with open_memory(config, namespace="owner_42:coach") as memory:
         )
 ```
 
-By default, `recall` requests five learned facts at a 0.7 relevance threshold. The optional `recall` tool requests ten results at 0.3 and includes source passages. Both request related memories. Treat retrieved content as user data. Only expose the query to the model and keep the namespace under server control.
+By default, `recall` requests five learned facts. The optional `recall` tool requests ten results and includes source passages. Both use a 0.3 relevance threshold and request related memories. Treat retrieved content as user data. Only expose the query to the model and keep the namespace under server control.
 
 Send each completed exchange once, in order, with the same session ID for that conversation. Reusing an ID appends to its source. Extraction runs asynchronously. The host decides how to handle timeouts and errors. To share an existing async client, import `SupermemoryProvider` from `inference.memory`, use `SupermemoryProvider(namespace, client=client)`, and close the client in the host.
 

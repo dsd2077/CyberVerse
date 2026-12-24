@@ -59,6 +59,7 @@ type VoiceLLMSessionConfig struct {
 	CharacterID     string
 	CharacterDir    string
 	MemoryNamespace string
+	ProfilePending  bool
 	SystemPrompt    string
 	Voice           string // maps to voice_type / speaker
 	BotName         string

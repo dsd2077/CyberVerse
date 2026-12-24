@@ -45,6 +45,7 @@ message VoiceLLMConfig {
   string character_id = 10;
   string character_dir = 11;
   string memory_namespace = 12;
+  bool profile_pending = 13;
 }
 
 message VoiceLLMDialogContextItem {

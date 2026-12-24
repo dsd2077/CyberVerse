@@ -17,17 +17,21 @@ import (
 
 type memoryInference struct {
 	*voiceRecordingInferenceStub
-	client   pb.MemoryServiceClient
-	profiles atomic.Int32
-	turns    chan *pb.MemoryTurn
-	prompt   string
-	partial  bool
+	client    pb.MemoryServiceClient
+	profiles  atomic.Int32
+	profileFn func(context.Context) (*pb.MemoryContext, error)
+	turns     chan *pb.MemoryTurn
+	prompt    string
+	partial   bool
 }
 
 func (f *memoryInference) MemoryService() pb.MemoryServiceClient { return f.client }
 
-func (f *memoryInference) Profile(context.Context, *pb.MemoryProfileRequest, ...grpc.CallOption) (*pb.MemoryContext, error) {
+func (f *memoryInference) Profile(ctx context.Context, _ *pb.MemoryProfileRequest, _ ...grpc.CallOption) (*pb.MemoryContext, error) {
 	f.profiles.Add(1)
+	if f.profileFn != nil {
+		return f.profileFn(ctx)
+	}
 	return &pb.MemoryContext{Text: "likes tea"}, nil
 }
 func (f *memoryInference) Recall(_ context.Context, r *pb.MemoryRecallRequest, _ ...grpc.CallOption) (*pb.MemoryContext, error) {
@@ -86,6 +90,52 @@ func TestMemoryIdentityAndProfile(t *testing.T) {
 	o.pipelineCfg.Memory.Enabled = false
 	if voice(s).MemoryNamespace != "" {
 		t.Fatal("disabled provider still active")
+	}
+}
+
+func TestStandardMemoryRetriesProfileAfterTimeout(t *testing.T) {
+	o, f := memoryOrchestrator()
+	s := NewSession("session", ModeStandard, "coach")
+	s.SetOwnerID("alice")
+	f.profileFn = func(ctx context.Context) (*pb.MemoryContext, error) {
+		if f.profiles.Load() == 1 {
+			return nil, context.DeadlineExceeded
+		}
+		return &pb.MemoryContext{Text: "likes tea"}, nil
+	}
+	for i := 0; i < 3; i++ {
+		seq := s.MarkTurnStarted()
+		s.AddMessage(ChatMessage{TurnSeq: seq, Role: "user", Content: "drink?"})
+		o.runStandardPipeline(context.Background(), s, s.ID, s.MarkPipelineRunning(), seq)
+		if strings.Contains(f.prompt, "likes tea") != (i > 0) || !strings.Contains(f.prompt, "remembered drink?") {
+			t.Fatalf("turn %d: %s", i+1, f.prompt)
+		}
+	}
+	if f.profiles.Load() != 2 {
+		t.Fatalf("expected one retry, got %d attempts", f.profiles.Load())
+	}
+}
+
+func TestVoiceProfileTimeoutThenEmptySuccess(t *testing.T) {
+	o, f := memoryOrchestrator()
+	o.pipelineCfg.Memory.TimeoutMS = 10
+	s := NewSession("session", ModeOmni, "coach")
+	s.SetOwnerID("alice")
+	f.profileFn = func(ctx context.Context) (*pb.MemoryContext, error) {
+		if f.profiles.Load() == 1 {
+			<-ctx.Done()
+			return nil, ctx.Err()
+		}
+		return &pb.MemoryContext{}, nil
+	}
+	for i := 0; i < 3; i++ {
+		cfg := o.buildVoiceLLMSessionConfig(s, s.ID)
+		if cfg.ProfilePending != (i == 0) {
+			t.Fatalf("unexpected profile status on stream %d", i+1)
+		}
+	}
+	if f.profiles.Load() != 2 {
+		t.Fatal("empty profile should be cached after a successful retry")
 	}
 }
 

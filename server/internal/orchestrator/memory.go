@@ -17,8 +17,7 @@ type sessionMemory struct {
 	client    pb.MemoryServiceClient
 	namespace string
 	timeout   time.Duration
-	profile   string
-	ready     chan struct{}
+	profile   *profileLoad
 
 	mu       sync.Mutex
 	lastTurn uint64
@@ -42,30 +41,54 @@ func (o *Orchestrator) memoryFor(s *Session) *sessionMemory {
 			client:    client.MemoryService(),
 			namespace: fmt.Sprintf("cv_%x", sha256.Sum256([]byte(scope))),
 			timeout:   time.Duration(cfg.TimeoutMS) * time.Millisecond,
-			ready:     make(chan struct{}),
 		}
 		if m.timeout <= 0 {
-			m.timeout = 750 * time.Millisecond
+			m.timeout = 3 * time.Second
 		}
 		s.memory = m
-		go func() {
-			defer close(m.ready)
-			ctx, cancel := context.WithTimeout(context.Background(), m.timeout)
-			defer cancel()
-			resp, err := m.client.Profile(ctx, &pb.MemoryProfileRequest{Namespace: m.namespace})
-			if err != nil {
-				log.Print("Memory profile unavailable")
-				return
-			}
-			m.profile = resp.GetText()
-		}()
 	})
 	return s.memory
 }
 
-func (m *sessionMemory) withProfile(prompt string) string {
-	<-m.ready
-	return appendMemory(prompt, m.profile)
+type profileLoad struct {
+	done   chan struct{}
+	result *pb.MemoryContext
+}
+
+// Share an in-flight lookup across callers. Only successful results, including
+// an empty profile, stay cached for the session.
+func (m *sessionMemory) startProfile() *profileLoad {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.profile != nil {
+		return m.profile
+	}
+	load := &profileLoad{done: make(chan struct{})}
+	m.profile = load
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), m.timeout)
+		defer cancel()
+		resp, err := m.client.Profile(ctx, &pb.MemoryProfileRequest{Namespace: m.namespace})
+		if err != nil {
+			log.Print("Memory profile unavailable")
+			m.mu.Lock()
+			m.profile = nil
+			m.mu.Unlock()
+		} else {
+			load.result = resp
+		}
+		close(load.done)
+	}()
+	return load
+}
+
+func (load *profileLoad) wait(ctx context.Context) *pb.MemoryContext {
+	select {
+	case <-load.done:
+		return load.result
+	case <-ctx.Done():
+		return nil
+	}
 }
 
 func appendMemory(prompt, text string) string {

@@ -2044,7 +2044,9 @@ func (o *Orchestrator) buildVoiceLLMSessionConfigExcludingTurn(session *Session,
 	}
 	if memory := o.memoryFor(session); memory != nil {
 		voiceConfig.MemoryNamespace = memory.namespace
-		voiceConfig.SystemPrompt = memory.withProfile(voiceConfig.SystemPrompt)
+		profile := memory.startProfile().wait(context.Background())
+		voiceConfig.ProfilePending = profile == nil
+		voiceConfig.SystemPrompt = appendMemory(voiceConfig.SystemPrompt, profile.GetText())
 	}
 	return voiceConfig
 }
@@ -2907,6 +2909,10 @@ func (o *Orchestrator) runStandardPipeline(ctx context.Context, session *Session
 	messages := make([]inference.ChatMessage, 0, len(dialogContext)+len(history)+1)
 	ragContext := ""
 	memory := o.memoryFor(session)
+	var profile *profileLoad
+	if memory != nil {
+		profile = memory.startProfile()
+	}
 	var recalled <-chan string
 	if query := latestUserText(history); query != "" {
 		if memory != nil {
@@ -2921,7 +2927,7 @@ func (o *Orchestrator) runStandardPipeline(ctx context.Context, session *Session
 	}
 	systemPrompt := o.standardSystemPromptWithRAG(session, ragContext)
 	if memory != nil {
-		systemPrompt = memory.withProfile(systemPrompt)
+		systemPrompt = appendMemory(systemPrompt, profile.wait(ctx).GetText())
 		if recalled != nil {
 			systemPrompt = appendMemory(systemPrompt, <-recalled)
 		}

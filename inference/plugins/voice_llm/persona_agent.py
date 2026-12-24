@@ -675,6 +675,21 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
                 return self._auto_task_status_instructions(tool_result.result), False
             return None, False
 
+        # A live voice stream cannot replace its initial system prompt. Recover a
+        # failed profile alongside recall and reuse it in later turn instructions.
+        retry_profile = session_config.profile_pending and session_config.input_mode != "text"
+        recovered_profile = None if retry_profile else ""
+
+        async def recall_for_turn(user_text: str) -> str:
+            nonlocal recovered_profile
+            if recovered_profile is None:
+                recovered_profile, recalled = await asyncio.gather(
+                    memory.profile(), memory.recall(user_text)
+                )
+            else:
+                recalled = await memory.recall(user_text)
+            return "\n\n".join(filter(None, (recovered_profile, recalled)))
+
         async def routed_input_stream() -> AsyncIterator[VoiceLLMInputEvent]:
             async for input_event in input_stream:
                 if input_event.tool_result or input_event.response_instructions is not None:
@@ -690,7 +705,7 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
                     logger.exception("persona typed-input pre-response routing failed")
                     response_instructions = None
                 if response_instructions is None and memory:
-                    response_instructions = await memory.recall(user_text) or None
+                    response_instructions = await recall_for_turn(user_text) or None
                 if response_instructions is None:
                     yield input_event
                     continue
@@ -756,7 +771,7 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
                         elif memory:
                             knowledge, recalled = await asyncio.gather(
                                 self._rag_response_instructions(user_text, session_config),
-                                memory.recall(user_text),
+                                recall_for_turn(user_text),
                             )
                             response_instructions = "\n\n".join(filter(None, (knowledge, recalled)))
                         else:

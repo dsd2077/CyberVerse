@@ -249,6 +249,7 @@ type VoiceLLMConfig struct {
 	CharacterId     string                       `protobuf:"bytes,10,opt,name=character_id,json=characterId,proto3" json:"character_id,omitempty"`
 	CharacterDir    string                       `protobuf:"bytes,11,opt,name=character_dir,json=characterDir,proto3" json:"character_dir,omitempty"`
 	MemoryNamespace string                       `protobuf:"bytes,12,opt,name=memory_namespace,json=memoryNamespace,proto3" json:"memory_namespace,omitempty"`
+	ProfilePending  bool                         `protobuf:"varint,13,opt,name=profile_pending,json=profilePending,proto3" json:"profile_pending,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -365,6 +366,13 @@ func (x *VoiceLLMConfig) GetMemoryNamespace() string {
 		return x.MemoryNamespace
 	}
 	return ""
+}
+
+func (x *VoiceLLMConfig) GetProfilePending() bool {
+	if x != nil {
+		return x.ProfilePending
+	}
+	return false
 }
 
 type VoiceLLMDialogContextItem struct {
@@ -634,7 +642,7 @@ const file_voice_llm_proto_rawDesc = "" +
 	"questionId\x12\x19\n" +
 	"\breply_id\x18\a \x01(\tR\areplyId\x12\x19\n" +
 	"\bbarge_in\x18\b \x01(\bR\abargeIn\x12&\n" +
-	"\x0ftask_event_json\x18\t \x01(\tR\rtaskEventJsonJ\x04\b\x05\x10\x06\"\xd4\x03\n" +
+	"\x0ftask_event_json\x18\t \x01(\tR\rtaskEventJsonJ\x04\b\x05\x10\x06\"\xfd\x03\n" +
 	"\x0eVoiceLLMConfig\x12\x1d\n" +
 	"\n" +
 	"session_id\x18\x01 \x01(\tR\tsessionId\x12#\n" +
@@ -649,7 +657,8 @@ const file_voice_llm_proto_rawDesc = "" +
 	"\fcharacter_id\x18\n" +
 	" \x01(\tR\vcharacterId\x12#\n" +
 	"\rcharacter_dir\x18\v \x01(\tR\fcharacterDir\x12)\n" +
-	"\x10memory_namespace\x18\f \x01(\tR\x0fmemoryNamespace\"a\n" +
+	"\x10memory_namespace\x18\f \x01(\tR\x0fmemoryNamespace\x12'\n" +
+	"\x0fprofile_pending\x18\r \x01(\bR\x0eprofilePending\"a\n" +
 	"\x19VoiceLLMDialogContextItem\x12\x12\n" +
 	"\x04role\x18\x01 \x01(\tR\x04role\x12\x12\n" +
 	"\x04text\x18\x02 \x01(\tR\x04text\x12\x1c\n" +
