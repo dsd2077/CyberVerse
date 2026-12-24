@@ -14,7 +14,7 @@ from inference.core.types import (
     VoiceLLMInputEvent,
     VoiceLLMSessionConfig,
 )
-from inference.plugins.voice_llm.persona_agent import PERSONA_TOOL_DEFINITIONS
+from inference.plugins.voice_llm.persona_agent import PERSONA_TOOL_DEFINITIONS, PersonaAgentPlugin
 from inference.plugins.voice_llm.qwen_omni_realtime import (
     QwenOmniRealtimePlugin,
     _QwenResponseCoordinator,
@@ -222,6 +222,58 @@ async def test_converse_stream_text_waits_for_response_before_closing_ws():
     assert outputs[1].audio.data == audio_bytes
     assert outputs[2].is_final is True
     assert outputs[2].transcript == "欢迎回来"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("call_delay, lookup_delay", [(0, 0.35), (0.35, 0)])
+async def test_typed_persona_waits_for_recall_before_closing_ws(call_delay, lookup_delay):
+    class RecallWS(FakeQwenWS):
+        async def __anext__(self):
+            while not self.events and not self.closed:
+                await asyncio.sleep(0.01)
+            return await super().__anext__()
+
+        async def send(self, payload):
+            await super().send(payload)
+            if self.sent[-1]["type"] != "response.create":
+                return
+            if self.sent[-2]["item"]["type"] == "message":
+                await asyncio.sleep(call_delay)
+                self.events.append({
+                    "type": "response.function_call_arguments.done",
+                    "call_id": "lookup",
+                    "name": "recall",
+                    "arguments": '{"query":"drink"}',
+                })
+            else:
+                self.events.append({"type": "response.audio_transcript.delta", "delta": "Tea."})
+            self.events.append({"type": "response.done"})
+
+    async def recall_tool(call):
+        await asyncio.sleep(lookup_delay)
+        return {"ok": True, "results": [{"memory": "tea"}]}
+
+    async def inputs():
+        yield VoiceLLMInputEvent(text="What did I drink?")
+
+    ws = RecallWS([{"type": "session.updated"}])
+    model = QwenOmniRealtimePlugin()
+    model._connect = AsyncMock(return_value=ws)
+    persona = PersonaAgentPlugin()
+    persona.model_plugins["qwen_omni"] = model
+    memory = SimpleNamespace(recall=AsyncMock(return_value=""), recall_tool=recall_tool)
+    persona.bind_memory = lambda _: memory
+    config = VoiceLLMSessionConfig(input_mode="text", memory_namespace="cv_" + "a" * 64)
+
+    async def run():
+        return [event async for event in persona.converse_stream(inputs(), config)]
+
+    outputs = await asyncio.wait_for(run(), timeout=3)
+    results = [msg["item"] for msg in ws.sent if msg.get("item", {}).get("type") == "function_call_output"]
+    assert [item["call_id"] for item in results] == ["lookup"]
+    assert json.loads(results[0]["output"])["results"] == [{"memory": "tea"}]
+    assert [event.transcript for event in outputs if event.is_final] == ["Tea."]
+    assert ws.closed
 
 
 @pytest.mark.asyncio

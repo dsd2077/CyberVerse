@@ -567,7 +567,7 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
     async def _run_async_task(
         self,
         pending: PendingSubAgentTask,
-        injected: asyncio.Queue[VoiceLLMInputEvent],
+        injected: asyncio.Queue[VoiceLLMInputEvent | None],
     ) -> None:
         if self.supervisor is None:
             raise RuntimeError("persona supervisor is not initialized")
@@ -584,32 +584,33 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
     async def _merged_input_stream(
         self,
         input_stream: AsyncIterator[VoiceLLMInputEvent],
-        injected: asyncio.Queue[VoiceLLMInputEvent],
+        injected: asyncio.Queue[VoiceLLMInputEvent | None],
         should_wait_for_injected: Callable[[], bool] | None = None,
+        wait_for_reply: bool = False,
     ) -> AsyncIterator[VoiceLLMInputEvent]:
         source = input_stream.__aiter__()
         source_done = False
         while True:
-            try:
-                while True:
-                    yield injected.get_nowait()
-            except asyncio.QueueEmpty:
-                pass
-
-            if source_done:
+            if not injected.empty():
+                event = injected.get_nowait()
+            elif not source_done:
+                try:
+                    yield await source.__anext__()
+                except StopAsyncIteration:
+                    source_done = True
+                continue
+            else:
                 try:
                     if should_wait_for_injected is not None and should_wait_for_injected():
-                        yield await injected.get()
+                        event = await injected.get()
                     else:
-                        yield await asyncio.wait_for(injected.get(), timeout=0.2)
-                    continue
+                        event = await asyncio.wait_for(injected.get(), timeout=60.0 if wait_for_reply else 0.2)
                 except asyncio.TimeoutError:
                     return
 
-            try:
-                yield await source.__anext__()
-            except StopAsyncIteration:
-                source_done = True
+            if event is None:
+                return
+            yield event
 
     async def converse_stream(
         self,
@@ -627,7 +628,9 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
             tools=[*PERSONA_TOOL_DEFINITIONS, RECALL_TOOL] if memory else PERSONA_TOOL_DEFINITIONS,
             defer_response=True,
         )
-        injected: asyncio.Queue[VoiceLLMInputEvent] = asyncio.Queue()
+        # A one-shot text stream ends before Qwen can request or receive a recall.
+        wait_for_reply = memory is not None and session_config.input_mode == "text"
+        injected: asyncio.Queue[VoiceLLMInputEvent | None] = asyncio.Queue()
         turn_transcripts: list[str] = []
         pending_task_starts: list[PendingSubAgentTask] = []
         auto_tool_results: dict[str, dict[str, Any]] = {}
@@ -723,6 +726,7 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
                     routed_input_stream(),
                     injected,
                     lambda: bool(pending_task_starts or background_tasks),
+                    wait_for_reply=wait_for_reply,
                 ),
                 session_config=model_session_config,
             ).__aiter__()
@@ -834,6 +838,8 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
                         schedule_task_start(pending)
                 if event.is_final:
                     auto_tool_results.clear()
+                    if wait_for_reply and not background_tasks:
+                        injected.put_nowait(None)
                 model_event_task = asyncio.create_task(model_events.__anext__())
             for payload in self._drain_task_events(task_events):
                 yield VoiceLLMOutputEvent(task_event=payload)
