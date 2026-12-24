@@ -287,6 +287,17 @@ The built-in `hopscotch` LLM provider uses `https://api.hopscotchlabs.ai/v1` and
 https://platform.hopscotchlabs.ai/keys. Select `hopscotch` as the character's LLM
 component; existing defaults remain unchanged.
 
+Or AIGROW's OpenAI-compatible LLM models:
+
+```env
+AIGROW_API_KEY=your_aigrow_api_key
+```
+
+The built-in `aigrow` LLM provider uses `https://aigrow.gg/v1` and
+`claude-haiku-5.5`. Model ids have no vendor prefix; create a key at
+https://aigrow.gg/dashboard/api. Select `aigrow` as the character's LLM
+component; existing defaults remain unchanged.
+
 Doubao Voice: follow the [Volcengine quick start](https://www.volcengine.com/docs/6561/2119699?lang=zh) to get **App ID** / **API Key**, then fill in `DOUBAO_APP_ID` / `DOUBAO_ACCESS_TOKEN`.
 
 After the stack is running, you can change API keys and service endpoints from the web UI at **`/settings`** instead of editing `config/env` only.

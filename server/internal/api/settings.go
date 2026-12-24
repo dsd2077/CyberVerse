@@ -54,6 +54,7 @@ type ModelProviderSettings struct {
 	BF16APIKey             string `json:"bf16_api_key"`
 	WorldRouterAPIKey      string `json:"worldrouter_api_key"`
 	HopscotchAPIKey        string `json:"hopscotch_api_key"`
+	AigrowAPIKey           string `json:"aigrow_api_key"`
 }
 
 type LLMSettings struct {
@@ -156,6 +157,7 @@ var settingsFields = []settingsField{
 	{"BF16_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.BF16APIKey }},
 	{"WORLDROUTER_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.WorldRouterAPIKey }},
 	{"HOPSCOTCH_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.HopscotchAPIKey }},
+	{"AIGROW_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.AigrowAPIKey }},
 	{"GRPC_INFERENCE_ADDR", false, func(s *SettingsResponse) string { return s.Inference.GRPCAddr }},
 }
 
@@ -206,6 +208,7 @@ func (r *Router) handleGetSettings(w http.ResponseWriter, req *http.Request) {
 			BF16APIKey:             os.Getenv("BF16_API_KEY"),
 			WorldRouterAPIKey:      os.Getenv("WORLDROUTER_API_KEY"),
 			HopscotchAPIKey:        os.Getenv("HOPSCOTCH_API_KEY"),
+			AigrowAPIKey:           os.Getenv("AIGROW_API_KEY"),
 		},
 		LLM: LLMSettings{
 			APIKey:      os.Getenv("OPENAI_API_KEY"),
@@ -243,6 +246,7 @@ func (r *Router) handleGetSettings(w http.ResponseWriter, req *http.Request) {
 	resp.ModelProviders.BF16APIKey = maskSecret(resp.ModelProviders.BF16APIKey)
 	resp.ModelProviders.WorldRouterAPIKey = maskSecret(resp.ModelProviders.WorldRouterAPIKey)
 	resp.ModelProviders.HopscotchAPIKey = maskSecret(resp.ModelProviders.HopscotchAPIKey)
+	resp.ModelProviders.AigrowAPIKey = maskSecret(resp.ModelProviders.AigrowAPIKey)
 	resp.LLM.APIKey = maskSecret(resp.LLM.APIKey)
 	writeJSON(w, http.StatusOK, resp)
 }

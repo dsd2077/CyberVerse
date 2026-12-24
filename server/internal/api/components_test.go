@@ -128,3 +128,9 @@ func TestDisplayComponentNameHopscotch(t *testing.T) {
 		t.Fatalf("expected Hopscotch, got %q", got)
 	}
 }
+
+func TestDisplayComponentNameAIGROW(t *testing.T) {
+	if got := displayComponentName("aigrow"); got != "AIGROW" {
+		t.Fatalf("expected AIGROW, got %q", got)
+	}
+}
