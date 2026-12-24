@@ -285,6 +285,17 @@ HOPSCOTCH_API_KEY=your_hopscotch_api_key
 https://platform.hopscotchlabs.ai/keys 创建 API Key。在角色的 LLM 组件中选择 `hopscotch` 即可，
 现有默认配置保持不变。
 
+或者使用 AIGROW 的 OpenAI 兼容 LLM：
+
+```env
+AIGROW_API_KEY=your_aigrow_api_key
+```
+
+内置的 `aigrow` LLM provider 使用 `https://aigrow.gg/v1` 和
+`claude-haiku-5.5`。模型 ID 不带厂商前缀，可在
+https://aigrow.gg/dashboard/api 创建 API Key。在角色的 LLM 组件中选择 `aigrow` 即可，
+现有默认配置保持不变。
+
 豆包语音：按照 [火山引擎快速入门](https://www.volcengine.com/docs/6561/2119699?lang=zh) 获取 **App ID** / **API Key**，并填入 `DOUBAO_APP_ID` / `DOUBAO_ACCESS_TOKEN`。
 
 服务启动后，你也可以在 Web UI 的 **`/settings`** 页面修改 API Key 和服务端点，而不必只依赖编辑 `config/env`。
