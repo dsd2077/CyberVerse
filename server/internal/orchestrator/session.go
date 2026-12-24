@@ -100,6 +100,8 @@ type Session struct {
 	RecordingDir string      `json:"-"`
 	Visual       VisualState `json:"-"`
 	visualSubs   map[chan VisualFrame]struct{}
+	memoryOnce   sync.Once
+	memory       *sessionMemory
 	mu           sync.RWMutex
 }
 

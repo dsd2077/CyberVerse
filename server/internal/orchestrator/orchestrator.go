@@ -2042,6 +2042,12 @@ func (o *Orchestrator) buildVoiceLLMSessionConfigExcludingTurn(session *Session,
 			Timestamp: item.Timestamp,
 		})
 	}
+	if memory := o.memoryFor(session); memory != nil {
+		voiceConfig.MemoryNamespace = memory.namespace
+		profile := memory.startProfile().wait(context.Background())
+		voiceConfig.ProfilePending = profile == nil
+		voiceConfig.SystemPrompt = appendMemory(voiceConfig.SystemPrompt, profile.GetText())
+	}
 	return voiceConfig
 }
 
@@ -2772,7 +2778,11 @@ func (o *Orchestrator) HandleTextInput(ctx context.Context, sessionID string, te
 
 // runStandardPipeline executes: LLM → sentence detection → TTS → Avatar.
 func (o *Orchestrator) runStandardPipeline(ctx context.Context, session *Session, sessionID string, pipelineSeq uint64, turnSeq uint64) {
-	var fullResponseCh chan string // set below; read in defer to store assistant message
+	type response struct {
+		text     string
+		complete bool
+	}
+	var fullResponseCh chan response
 	recSessionDir := ""
 	recTurnID := "turn" + strconv.FormatUint(turnSeq, 10)
 	var recMu sync.Mutex
@@ -2854,9 +2864,12 @@ func (o *Orchestrator) runStandardPipeline(ctx context.Context, session *Session
 		// Store assistant message in session history
 		assistantResp := ""
 		if fullResponseCh != nil {
-			if resp, ok := <-fullResponseCh; ok && resp != "" {
-				assistantResp = resp
-				session.AddMessage(ChatMessage{Role: "assistant", Content: resp, TurnSeq: turnSeq})
+			if resp, ok := <-fullResponseCh; ok && resp.text != "" {
+				assistantResp = resp.text
+				session.AddMessage(ChatMessage{Role: "assistant", Content: resp.text, TurnSeq: turnSeq})
+				if resp.complete && ctx.Err() == nil && session.IsCurrentTurn(turnSeq) {
+					o.rememberTurn(session, turnSeq, resp.text)
+				}
 				if _, err := o.persistSessionConversation(session); err != nil {
 					log.Printf("conversation: SaveConversation error session=%s: %v", sessionID, err)
 				}
@@ -2895,7 +2908,16 @@ func (o *Orchestrator) runStandardPipeline(ctx context.Context, session *Session
 	dialogContext := session.DialogContextSnapshot()
 	messages := make([]inference.ChatMessage, 0, len(dialogContext)+len(history)+1)
 	ragContext := ""
+	memory := o.memoryFor(session)
+	var profile *profileLoad
+	if memory != nil {
+		profile = memory.startProfile()
+	}
+	var recalled <-chan string
 	if query := latestUserText(history); query != "" {
+		if memory != nil {
+			recalled = memory.recall(ctx, query)
+		}
 		results, err := o.searchKnowledge(ctx, session.CharacterID, query)
 		if err != nil {
 			log.Printf("RAG search failed for session %s character %s: %v", sessionID, session.CharacterID, err)
@@ -2903,7 +2925,14 @@ func (o *Orchestrator) runStandardPipeline(ctx context.Context, session *Session
 			ragContext = formatRAGContext(results)
 		}
 	}
-	if systemPrompt := o.standardSystemPromptWithRAG(session, ragContext); systemPrompt != "" {
+	systemPrompt := o.standardSystemPromptWithRAG(session, ragContext)
+	if memory != nil {
+		systemPrompt = appendMemory(systemPrompt, profile.wait(ctx).GetText())
+		if recalled != nil {
+			systemPrompt = appendMemory(systemPrompt, <-recalled)
+		}
+	}
+	if systemPrompt != "" {
 		messages = append(messages, inference.ChatMessage{Role: "system", Content: systemPrompt})
 	}
 	for _, item := range dialogContext {
@@ -2948,11 +2977,12 @@ func (o *Orchestrator) runStandardPipeline(ctx context.Context, session *Session
 
 	// 2. Collect the full LLM response, then feed it to TTS once.
 	textCh := make(chan string, 1)
-	fullResponseCh = make(chan string, 1) // captures full LLM response for history
+	fullResponseCh = make(chan response, 1) // captures full LLM response for history
 	go func() {
 		defer close(textCh)
 		var tokenBuffer strings.Builder
 		var fullResponse string
+		var complete bool
 
 		finalText := func() string {
 			if text := strings.TrimSpace(fullResponse); text != "" {
@@ -2970,7 +3000,7 @@ func (o *Orchestrator) runStandardPipeline(ctx context.Context, session *Session
 				}
 			}
 			if text != "" {
-				fullResponseCh <- text
+				fullResponseCh <- response{text, complete}
 			}
 			close(fullResponseCh)
 		}
@@ -2995,6 +3025,7 @@ func (o *Orchestrator) runStandardPipeline(ctx context.Context, session *Session
 					"turn_seq":    turnSeq,
 				})
 
+				complete = chunk.IsFinal
 				tokenBuffer.WriteString(chunk.Token)
 				// Track the latest accumulated text. A normally closed errCh
 				// can race with the final chunk, so keep this current even
@@ -3008,6 +3039,7 @@ func (o *Orchestrator) runStandardPipeline(ctx context.Context, session *Session
 					continue
 				}
 				if err != nil {
+					complete = false
 					log.Printf("LLM stream error for session %s: %v", sessionID, err)
 					o.broadcastError(sessionID, "LLM generation failed")
 				}
@@ -3543,6 +3575,9 @@ func (o *Orchestrator) runVoiceLLMPipelineWithConfig(
 		saveTurnRawAudio(turn)
 		saveTurnTranscript(turn)
 		saveTurnConversation(turn)
+		if !turn.audioFinalAt.IsZero() && ctx.Err() == nil {
+			o.rememberTurn(session, turn.seq, turn.assistantText)
+		}
 	}
 
 	recordIgnoredTurnOutput := func(turn *voicePipelineTurn, output *pb.VoiceLLMOutput) bool {

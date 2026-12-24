@@ -103,6 +103,52 @@ This keeps complex tasks from slowing down voice turns. Users can keep speaking,
 
 Each character's conversation history is persisted to local disk and automatically loaded when you re-enter a conversation, preserving continuity across sessions. You can also import knowledge bases, documents, and biographical material for a character; the system indexes them for retrieval-augmented generation, making answers better aligned with the character's background and persona.
 
+#### Optional Supermemory integration
+
+Memory is off by default. When enabled, CyberVerse sends user queries and completed text exchanges to [Supermemory](https://supermemory.ai/docs). Keep the inference gRPC port private. Install `pip install -e '.[supermemory]'` alongside your existing inference extras, set `SUPERMEMORY_API_KEY` in the Python inference environment and optionally set `SUPERMEMORY_BASE_URL` for a local API. Run `make proto` when developing from source.
+
+Add the following block under the existing `pipeline` in `config/cyberverse.yaml` and restart both services.
+
+```yaml
+memory:
+    enabled: true
+    provider: supermemory
+    allow_shared_character: false
+    timeout_ms: 3000
+```
+
+The server derives a stable namespace from the character and owner. Kanshan uses the browser's anonymous owner identity. Other characters currently have no owner, so memory stays off for them unless you enable `allow_shared_character`. Only do this on a single-user instance or when everyone using a character should share its memories. Kanshan always requires an owner.
+
+- Standard chat searches memories alongside character knowledge before each reply. It caches the first successful profile lookup for the session, even if the profile is empty. If a lookup fails, the next turn tries again.
+- PersonaAgent reuses the session profile across voice reconnects. Qwen Omni also supports automatic recall on ordinary spoken and typed turns and a broader model-requested `recall` tool. If the initial profile lookup fails, Qwen Omni retries alongside recall during the live voice stream. Other voice backends retry when opening a new stream. All backends save completed exchanges.
+- Both paths append completed exchanges in the background. Interrupted replies and greetings are excluded. Reads time out after three seconds by default. Existing configurations with an explicit `timeout_ms` keep that value. Writes are best effort, with a queue of 16 turns per session and no automatic retries. Local history and character knowledge remain independent.
+
+#### Using the Python SDK directly
+
+Custom hosts can choose when to fetch the profile, recall context and save a turn. Missing or disabled settings yield `None` without importing the SDK.
+
+```python
+from inference.memory import RECALL_TOOL, open_memory
+
+config = {"pipeline": {"memory": {"enabled": True, "provider": "supermemory"}}}
+
+# Inside an async session handler, use a trusted namespace per owner and character.
+async with open_memory(config, namespace="owner_42:coach") as memory:
+    if memory is not None:
+        profile = await memory.profile()  # Once per session, or pass buckets=["sport"].
+        matches = await memory.recall("I prefer swimming.")  # Before a reply.
+        # If the host registers RECALL_TOOL, dispatch its ToolCall to memory.recall_tool(call).
+        await memory.ingest(
+            session_id="chat_123",
+            user_message="I prefer swimming.",
+            assistant_message="I'll remember that.",
+        )
+```
+
+By default, `recall` requests five learned facts. The optional `recall` tool requests ten results and includes source passages. Both use a 0.3 relevance threshold and request related memories. Treat retrieved content as user data. Only expose the query to the model and keep the namespace under server control.
+
+Send each completed exchange once, in order, with the same session ID for that conversation. Reusing an ID appends to its source. Extraction runs asynchronously. The host decides how to handle timeouts and errors. To share an existing async client, import `SupermemoryProvider` from `inference.memory`, use `SupermemoryProvider(namespace, client=client)`, and close the client in the host.
+
 ### Plugin-Based Stack
 
 Brain, voice, hearing, tools, memory, and face are all replaceable modules. Runtime behavior stays in `config/cyberverse.yaml`, while omni, LLM, TTS, ASR, and embedding provider definitions are loaded from the built-in `infra/config/*_models/` directories and optional local overrides under `config/*_models/`. You can configure different vendors' API keys and service endpoints in the web UI at **`/settings`** to switch providers and model combinations by scenario. The [LiteLLM](https://github.com/BerriAI/litellm) plugin adds access to 100+ LLM providers (AWS Bedrock, Azure, Vertex AI, Mistral, Cohere, etc.) through a single unified interface.

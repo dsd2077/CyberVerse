@@ -17,6 +17,7 @@ from inference.core.types import (
     VoiceLLMOutputEvent,
     VoiceLLMSessionConfig,
 )
+from inference.memory import RECALL_TOOL
 from inference.plugins.voice_llm.base import VoiceLLMPlugin
 from inference.plugins.voice_llm.persona.runtime import LocalTaskRuntime
 from inference.plugins.voice_llm.persona.supervisor import PendingSubAgentTask, PersonaSupervisor, SupervisorToolResult
@@ -131,6 +132,7 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
         self.model_plugins: dict[str, VoiceLLMPlugin] = {}
         self.omni_config: dict[str, Any] = {}
         self.shared_config: dict[str, Any] = {}
+        self.bind_memory = None
         self._model_plugin_lock = asyncio.Lock()
         self.task_runtime: LocalTaskRuntime | None = None
         self.supervisor: PersonaSupervisor | None = None
@@ -151,7 +153,8 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
         omni_config = config.shared.get("omni", {})
         if not isinstance(omni_config, dict):
             raise ValueError("persona provider requires shared omni config")
-        self.shared_config = config.shared
+        self.shared_config = config.shared.copy()
+        self.bind_memory = self.shared_config.pop("bind_memory", None)
         self.omni_config = omni_config
         self.model_provider = str(
             config.params.get("model_provider")
@@ -564,7 +567,7 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
     async def _run_async_task(
         self,
         pending: PendingSubAgentTask,
-        injected: asyncio.Queue[VoiceLLMInputEvent],
+        injected: asyncio.Queue[VoiceLLMInputEvent | None],
     ) -> None:
         if self.supervisor is None:
             raise RuntimeError("persona supervisor is not initialized")
@@ -581,32 +584,33 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
     async def _merged_input_stream(
         self,
         input_stream: AsyncIterator[VoiceLLMInputEvent],
-        injected: asyncio.Queue[VoiceLLMInputEvent],
+        injected: asyncio.Queue[VoiceLLMInputEvent | None],
         should_wait_for_injected: Callable[[], bool] | None = None,
+        wait_for_reply: bool = False,
     ) -> AsyncIterator[VoiceLLMInputEvent]:
         source = input_stream.__aiter__()
         source_done = False
         while True:
-            try:
-                while True:
-                    yield injected.get_nowait()
-            except asyncio.QueueEmpty:
-                pass
-
-            if source_done:
+            if not injected.empty():
+                event = injected.get_nowait()
+            elif not source_done:
+                try:
+                    yield await source.__anext__()
+                except StopAsyncIteration:
+                    source_done = True
+                continue
+            else:
                 try:
                     if should_wait_for_injected is not None and should_wait_for_injected():
-                        yield await injected.get()
+                        event = await injected.get()
                     else:
-                        yield await asyncio.wait_for(injected.get(), timeout=0.2)
-                    continue
+                        event = await asyncio.wait_for(injected.get(), timeout=60.0 if wait_for_reply else 0.2)
                 except asyncio.TimeoutError:
                     return
 
-            try:
-                yield await source.__anext__()
-            except StopAsyncIteration:
-                source_done = True
+            if event is None:
+                return
+            yield event
 
     async def converse_stream(
         self,
@@ -615,13 +619,18 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
     ) -> AsyncIterator[VoiceLLMOutputEvent]:
         session_config = session_config or VoiceLLMSessionConfig()
         model_plugin = await self._model_plugin_for_session(session_config)
+        memory = None
+        if self.bind_memory and self._provider_from_session(session_config) == "qwen_omni":
+            memory = self.bind_memory(session_config.memory_namespace)
         model_session_config = replace(
             session_config,
             system_prompt=self._persona_system_prompt(session_config),
-            tools=PERSONA_TOOL_DEFINITIONS,
+            tools=[*PERSONA_TOOL_DEFINITIONS, RECALL_TOOL] if memory else PERSONA_TOOL_DEFINITIONS,
             defer_response=True,
         )
-        injected: asyncio.Queue[VoiceLLMInputEvent] = asyncio.Queue()
+        # A one-shot text stream ends before Qwen can request or receive a recall.
+        wait_for_reply = memory is not None and session_config.input_mode == "text"
+        injected: asyncio.Queue[VoiceLLMInputEvent | None] = asyncio.Queue()
         turn_transcripts: list[str] = []
         pending_task_starts: list[PendingSubAgentTask] = []
         auto_tool_results: dict[str, dict[str, Any]] = {}
@@ -669,6 +678,21 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
                 return self._auto_task_status_instructions(tool_result.result), False
             return None, False
 
+        # A live voice stream cannot replace its initial system prompt. Recover a
+        # failed profile alongside recall and reuse it in later turn instructions.
+        retry_profile = session_config.profile_pending and session_config.input_mode != "text"
+        recovered_profile = None if retry_profile else ""
+
+        async def recall_for_turn(user_text: str) -> str:
+            nonlocal recovered_profile
+            if recovered_profile is None:
+                recovered_profile, recalled = await asyncio.gather(
+                    memory.profile(), memory.recall(user_text)
+                )
+            else:
+                recalled = await memory.recall(user_text)
+            return "\n\n".join(filter(None, (recovered_profile, recalled)))
+
         async def routed_input_stream() -> AsyncIterator[VoiceLLMInputEvent]:
             async for input_event in input_stream:
                 if input_event.tool_result or input_event.response_instructions is not None:
@@ -683,6 +707,8 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
                 except Exception:
                     logger.exception("persona typed-input pre-response routing failed")
                     response_instructions = None
+                if response_instructions is None and memory:
+                    response_instructions = await recall_for_turn(user_text) or None
                 if response_instructions is None:
                     yield input_event
                     continue
@@ -700,6 +726,7 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
                     routed_input_stream(),
                     injected,
                     lambda: bool(pending_task_starts or background_tasks),
+                    wait_for_reply=wait_for_reply,
                 ),
                 session_config=model_session_config,
             ).__aiter__()
@@ -745,6 +772,12 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
                                 yield VoiceLLMOutputEvent(task_event=payload)
                             if clear_turn:
                                 turn_transcripts.clear()
+                        elif memory:
+                            knowledge, recalled = await asyncio.gather(
+                                self._rag_response_instructions(user_text, session_config),
+                                recall_for_turn(user_text),
+                            )
+                            response_instructions = "\n\n".join(filter(None, (knowledge, recalled)))
                         else:
                             response_instructions = await self._rag_response_instructions(user_text, session_config)
                     except Exception:
@@ -768,7 +801,9 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
                         turn_transcripts.clear()
 
                         try:
-                            if name in auto_tool_results:
+                            if memory and name == RECALL_TOOL.name:
+                                result = await memory.recall_tool(effective_call)
+                            elif name in auto_tool_results:
                                 result = auto_tool_results[name]
                             else:
                                 tool_result = await self._execute_tool(effective_call, session_config)
@@ -803,6 +838,8 @@ class PersonaAgentPlugin(VoiceLLMPlugin):
                         schedule_task_start(pending)
                 if event.is_final:
                     auto_tool_results.clear()
+                    if wait_for_reply and not background_tasks:
+                        injected.put_nowait(None)
                 model_event_task = asyncio.create_task(model_events.__anext__())
             for payload in self._drain_task_events(task_events):
                 yield VoiceLLMOutputEvent(task_event=payload)

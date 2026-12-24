@@ -37,6 +37,8 @@ def _session_config_from_pb(cfg: voice_llm_pb2.VoiceLLMConfig) -> VoiceLLMSessio
         provider=getattr(cfg, "provider", ""),
         character_id=getattr(cfg, "character_id", ""),
         character_dir=getattr(cfg, "character_dir", ""),
+        memory_namespace=getattr(cfg, "memory_namespace", ""),
+        profile_pending=getattr(cfg, "profile_pending", False),
         system_prompt=cfg.system_prompt,
         voice=cfg.voice,
         bot_name=cfg.bot_name,
@@ -126,10 +128,9 @@ class VoiceLLMGRPCService(voice_llm_pb2_grpc.VoiceLLMServiceServicer):
             if which == "config":
                 session_config = _session_config_from_pb(msg.config)
                 logger.debug(
-                    "Omni session config: voice=%r bot_name=%r system_prompt=%r welcome=%r",
+                    "Omni session config: voice=%r bot_name=%r welcome=%r",
                     session_config.voice,
                     session_config.bot_name,
-                    session_config.system_prompt[:50] if session_config.system_prompt else "",
                     session_config.welcome_message[:50]
                     if session_config.welcome_message
                     else "",

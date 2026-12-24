@@ -54,16 +54,18 @@ type VoiceLLMDialogContextItem struct {
 }
 
 type VoiceLLMSessionConfig struct {
-	SessionID      string
-	Provider       string
-	CharacterID    string
-	CharacterDir   string
-	SystemPrompt   string
-	Voice          string // maps to voice_type / speaker
-	BotName        string
-	SpeakingStyle  string
-	WelcomeMessage string
-	DialogContext  []VoiceLLMDialogContextItem
+	SessionID       string
+	Provider        string
+	CharacterID     string
+	CharacterDir    string
+	MemoryNamespace string
+	ProfilePending  bool
+	SystemPrompt    string
+	Voice           string // maps to voice_type / speaker
+	BotName         string
+	SpeakingStyle   string
+	WelcomeMessage  string
+	DialogContext   []VoiceLLMDialogContextItem
 }
 
 // VoiceLLMInputEvent is one input item for a VoiceLLM conversation stream.

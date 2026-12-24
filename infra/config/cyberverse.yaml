@@ -71,6 +71,11 @@ session:
 pipeline:
     default_mode: "omni"
     streaming_mode: "direct" # "direct" = P2P WebRTC, "livekit" = LiveKit SFU.
+    memory:
+        enabled: false
+        provider: supermemory
+        allow_shared_character: false # Only for single-user or deliberately shared characters.
+        timeout_ms: 3000 # Read budget. Writes run separately from playback.
     rag:
         enabled: true
         top_k: 5

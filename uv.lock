@@ -960,6 +960,7 @@ all = [
     { name = "grpcio" },
     { name = "grpcio-health-checking" },
     { name = "grpcio-tools" },
+    { name = "httpx" },
     { name = "imageio" },
     { name = "imageio-ffmpeg" },
     { name = "langchain" },
@@ -999,6 +1000,7 @@ all = [
 ]
 asr = [
     { name = "openai-whisper" },
+    { name = "websockets" },
 ]
 dev = [
     { name = "pytest" },
@@ -1085,7 +1087,11 @@ rag = [
     { name = "pypdf" },
     { name = "python-docx" },
 ]
+supermemory = [
+    { name = "supermemory" },
+]
 tts = [
+    { name = "httpx" },
     { name = "openai" },
     { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
@@ -1118,6 +1124,7 @@ requires-dist = [
     { name = "grpcio", marker = "extra == 'inference'", specifier = ">=1.80" },
     { name = "grpcio-health-checking", marker = "extra == 'inference'", specifier = ">=1.60" },
     { name = "grpcio-tools", marker = "extra == 'inference'", specifier = ">=1.80" },
+    { name = "httpx", marker = "extra == 'tts'", specifier = ">=0.27" },
     { name = "imageio", marker = "extra == 'flash-head'" },
     { name = "imageio", marker = "extra == 'live-act'" },
     { name = "imageio-ffmpeg", marker = "extra == 'flash-head'" },
@@ -1159,12 +1166,14 @@ requires-dist = [
     { name = "scikit-image", marker = "extra == 'live-act'" },
     { name = "scipy", marker = "extra == 'qwen'", specifier = ">=1.10" },
     { name = "scipy", marker = "extra == 'tts'", specifier = ">=1.10" },
+    { name = "supermemory", marker = "extra == 'supermemory'", specifier = ">=5.0.1,<6" },
     { name = "tokenizers", marker = "extra == 'flash-head'", specifier = ">=0.20.3" },
     { name = "tokenizers", marker = "extra == 'live-act'", specifier = ">=0.20.3" },
     { name = "tqdm", marker = "extra == 'flash-head'" },
     { name = "tqdm", marker = "extra == 'live-act'" },
     { name = "transformers", marker = "extra == 'flash-head'", specifier = "==4.57.3" },
     { name = "transformers", marker = "extra == 'live-act'", specifier = ">=4.49.0" },
+    { name = "websockets", marker = "extra == 'asr'", specifier = ">=12.0" },
     { name = "websockets", marker = "extra == 'omni'", specifier = ">=12.0" },
     { name = "websockets", marker = "extra == 'qwen'", specifier = ">=12.0" },
     { name = "websockets", marker = "extra == 'voice-llm'", specifier = ">=12.0" },
@@ -1172,7 +1181,7 @@ requires-dist = [
     { name = "xfuser", marker = "extra == 'flash-head'", specifier = "==0.4.5" },
     { name = "xfuser", marker = "extra == 'live-act'", specifier = "==0.4.5" },
 ]
-provides-extras = ["inference", "llm", "litellm", "tts", "omni", "voice-llm", "qwen", "rag", "milvus", "flash-head", "live-act", "asr", "windows-tts", "dev", "agent", "all"]
+provides-extras = ["inference", "llm", "litellm", "tts", "omni", "voice-llm", "qwen", "rag", "milvus", "supermemory", "flash-head", "live-act", "asr", "windows-tts", "dev", "agent", "all"]
 
 [[package]]
 name = "cycler"
@@ -6515,6 +6524,21 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/c4/68/79977123bb7be889ad680d79a40f339082c1978b5cfcf62c2d8d196873ac/starlette-0.52.1.tar.gz", hash = "sha256:834edd1b0a23167694292e94f597773bc3f89f362be6effee198165a35d62933", size = 2653702, upload-time = "2026-01-18T13:34:11.062Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/81/0d/13d1d239a25cbfb19e740db83143e95c772a1fe10202dda4b76792b114dd/starlette-0.52.1-py3-none-any.whl", hash = "sha256:0029d43eb3d273bc4f83a08720b4912ea4b071087a3b48db01b7c839f7954d74", size = 74272, upload-time = "2026-01-18T13:34:09.188Z" },
+]
+
+[[package]]
+name = "supermemory"
+version = "5.0.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "httpx" },
+    { name = "pydantic" },
+    { name = "pydantic-core" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c4/26/b1cf2715a7c47404ce3218192b9f25ede496ae740867cb63ac2f13cda2a9/supermemory-5.0.1.tar.gz", hash = "sha256:1d7088fa4e01d756334d8d16924b959af4680d2be9b23e16f11b6df4d642aea8", size = 302762, upload-time = "2026-10-26T02:25:47.011Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/81/ae/0d5b2c9f495ca24a4b42c66823de53d13a15432d04f67ecd84f3b2bdb011/supermemory-5.0.1-py3-none-any.whl", hash = "sha256:462b87e91f156840576066fbea3ea64aad455d232710e087d44885c6b19e3e09", size = 267537, upload-time = "2026-10-26T02:25:45.587Z" },
 ]
 
 [[package]]

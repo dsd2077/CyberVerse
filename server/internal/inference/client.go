@@ -29,6 +29,10 @@ type Client struct {
 // Compile-time check that Client implements InferenceService.
 var _ InferenceService = (*Client)(nil)
 
+func (c *Client) MemoryService() pb.MemoryServiceClient {
+	return pb.NewMemoryServiceClient(c.conn)
+}
+
 // NewClient creates a new gRPC client connected to the inference server.
 func NewClient(addr string) (*Client, error) {
 	opts := []grpc.DialOption{

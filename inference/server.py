@@ -15,13 +15,16 @@ from inference.core.types import PluginConfig
 from inference.generated import (
     avatar_pb2_grpc,
     llm_pb2_grpc,
+    memory_pb2_grpc,
     rag_pb2_grpc,
     tts_pb2_grpc,
     asr_pb2_grpc,
     voice_llm_pb2_grpc,
 )
+from inference.memory import create_memory_client
 from inference.services.avatar_service import AvatarGRPCService
 from inference.services.llm_service import LLMGRPCService
+from inference.services.memory_service import MemoryGRPCService
 from inference.services.rag_service import RAGGRPCService
 from inference.services.tts_service import TTSGRPCService
 from inference.services.asr_service import ASRGRPCService
@@ -72,6 +75,14 @@ class InferenceServer:
         avatar_cfg = self.config.get("inference", {}).get("avatar", {})
         self.avatar_enabled = _config_bool(avatar_cfg.get("enabled"), True)
         self.registry = PluginRegistry()
+        self.memory = None
+        try:
+            client = create_memory_client(self.config)
+            if client is not None:
+                settings = self.config["pipeline"]["memory"]
+                self.memory = MemoryGRPCService(client, settings.get("timeout_ms", 0))
+        except Exception:  # noqa: BLE001 - optional provider setup must not prevent startup
+            logger.warning("Memory disabled. Check the supermemory extra, provider and API key.")
         self.rank = int(os.environ.get("RANK", "0"))
         self.world_size = int(os.environ.get("WORLD_SIZE", "1"))
         self.is_primary = self.world_size <= 1 or self.rank == 0
@@ -108,6 +119,8 @@ class InferenceServer:
                 shared["omni"] = omni
         if category == "persona":
             shared["runtime_config"] = self.config
+            if self.memory:
+                shared["bind_memory"] = self.memory.bind
         return PluginConfig(
             plugin_name=full_name,
             params=params,
@@ -189,6 +202,8 @@ class InferenceServer:
         llm_pb2_grpc.add_LLMServiceServicer_to_server(
             LLMGRPCService(self.registry), self.server
         )
+        if self.memory:
+            memory_pb2_grpc.add_MemoryServiceServicer_to_server(self.memory, self.server)
         rag_pb2_grpc.add_RAGServiceServicer_to_server(
             RAGGRPCService(self.config), self.server
         )
@@ -240,8 +255,10 @@ class InferenceServer:
         await self.registry.shutdown_all()
         if self.world_size > 1 and self.rank != 0:
             self._worker_stop.set()
-            return
-        await self.server.stop(grace=5)
+        else:
+            await self.server.stop(grace=5)
+        if self.memory:
+            await self.memory.client.close()
 
 
 async def main(config_path: str) -> None:
