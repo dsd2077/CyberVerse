@@ -2,5 +2,5 @@ uberllm:
     plugin_class: "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
     api_key: "${UBERLLM_API_KEY}"
     base_url: "https://api.martllm.com/v1"
-    model: "openai/gpt-5.4-mini"
+    model: "google/gemini-3.7-flash"
     temperature: 0.7
