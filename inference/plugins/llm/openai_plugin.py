@@ -36,6 +36,9 @@ class OpenAILLMPlugin(LLMPlugin):
         client_kwargs = {"api_key": api_key}
         if base_url:
             client_kwargs["base_url"] = base_url
+        default_headers = config.params.get("default_headers")
+        if isinstance(default_headers, dict) and default_headers:
+            client_kwargs["default_headers"] = default_headers
         self.client = AsyncOpenAI(**client_kwargs)
         self.model = config.params.get("model", "gpt-4o")
         self.temperature = float(config.params.get("temperature", 0.7))

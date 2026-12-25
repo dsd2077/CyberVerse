@@ -128,3 +128,9 @@ func TestDisplayComponentNameHopscotch(t *testing.T) {
 		t.Fatalf("expected Hopscotch, got %q", got)
 	}
 }
+
+func TestDisplayComponentNameTrustedRouter(t *testing.T) {
+	if got := displayComponentName("trustedrouter"); got != "TrustedRouter" {
+		t.Fatalf("expected TrustedRouter, got %q", got)
+	}
+}
