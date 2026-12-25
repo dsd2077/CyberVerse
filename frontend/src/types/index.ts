@@ -188,6 +188,7 @@ export interface ModelProviderSettings {
   bf16_api_key: string
   worldrouter_api_key: string
   hopscotch_api_key: string
+  trustedrouter_api_key: string
 }
 
 export interface InferenceSettings {

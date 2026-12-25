@@ -333,6 +333,22 @@ The built-in `hopscotch` LLM provider uses `https://api.hopscotchlabs.ai/v1` and
 https://platform.hopscotchlabs.ai/keys. Select `hopscotch` as the character's LLM
 component; existing defaults remain unchanged.
 
+Or TrustedRouter's OpenAI-compatible LLM models:
+
+```env
+TRUSTEDROUTER_API_KEY=your_trustedrouter_api_key
+```
+
+The built-in `trustedrouter` LLM provider uses `https://api.trustedrouter.com/v1` and
+`deepseek/deepseek-v4-flash`; create a key at https://trustedrouter.com/console/api-keys.
+To use another model, copy `infra/config/llm_models/trustedrouter.yaml` to
+`config/llm_models/` and set `model` to any chat model id from
+https://api.trustedrouter.com/v1/models, for example `z-ai/glm-5.4`,
+`google/gemini-3.8-flash`, `x-ai/grok-4.7` or `mistralai/mistral-large-4`.
+CyberVerse always sends `temperature`, so pick a model that lists it in
+`supported_parameters`. Select `trustedrouter` as the character's LLM
+component; existing defaults remain unchanged.
+
 Doubao Voice: follow the [Volcengine quick start](https://www.volcengine.com/docs/6561/2119699?lang=zh) to get **App ID** / **API Key**, then fill in `DOUBAO_APP_ID` / `DOUBAO_ACCESS_TOKEN`.
 
 After the stack is running, you can change API keys and service endpoints from the web UI at **`/settings`** instead of editing `config/env` only.
