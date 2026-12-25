@@ -1,0 +1,6 @@
+anubisrouter:
+    plugin_class: "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    api_key: "${ANUBIS_ROUTER_API_KEY}"
+    base_url: "https://api.anubisrouter.com/v1"
+    model: "anthropic/claude-sonnet-5.5"
+    temperature: 0.7

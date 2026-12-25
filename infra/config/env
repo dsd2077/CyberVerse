@@ -63,6 +63,9 @@ OPPER_API_KEY=your_opper_api_key
 # Hopscotch OpenAI-compatible LLM models.
 # HOPSCOTCH_API_KEY=your_hopscotch_api_key
 
+# Anubis Router OpenAI-compatible LLM models.
+# ANUBIS_ROUTER_API_KEY=your_anubis_router_api_key
+
 # Digital human providers
 
 # Baidu Xiling live avatar and offline video synthesis.
