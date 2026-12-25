@@ -1,4 +1,5 @@
-from unittest.mock import MagicMock, patch
+import asyncio
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
@@ -275,3 +276,68 @@ async def test_initialize_configured_plugins_skips_avatar_when_disabled():
 
     assert "avatar.flash_head" not in server.registry.initialized_names
     assert "tts.qwen" in server.registry.initialized_names
+
+
+def _make_stoppable_server(events: list[str], shutdown_error: Exception | None = None) -> InferenceServer:
+    server = _make_server({"inference": {}})
+
+    async def stop_grpc(grace):
+        events.append("grpc")
+
+    async def shutdown_plugins():
+        await asyncio.sleep(0)
+        events.append("plugins")
+        if shutdown_error:
+            raise shutdown_error
+
+    server.server.stop = AsyncMock(side_effect=stop_grpc)
+    server.registry.shutdown_all = shutdown_plugins
+    return server
+
+
+@pytest.mark.asyncio
+async def test_stop_closes_grpc_before_plugins():
+    events: list[str] = []
+    server = _make_stoppable_server(events)
+
+    await server.stop()
+
+    assert events[:2] == ["grpc", "plugins"]
+
+
+@pytest.mark.asyncio
+async def test_stop_closes_grpc_when_a_plugin_fails_on_rank_zero(monkeypatch):
+    monkeypatch.setenv("WORLD_SIZE", "2")
+    monkeypatch.setenv("RANK", "0")
+    events: list[str] = []
+    server = _make_stoppable_server(events, RuntimeError("boom"))
+
+    with pytest.raises(RuntimeError, match="boom"):
+        await server.stop()
+
+    assert events == ["plugins", "grpc"]
+
+
+@pytest.mark.asyncio
+async def test_stop_releases_worker_rank_when_a_plugin_fails(monkeypatch):
+    monkeypatch.setenv("WORLD_SIZE", "2")
+    monkeypatch.setenv("RANK", "1")
+    server = _make_stoppable_server([], RuntimeError("boom"))
+
+    with pytest.raises(RuntimeError, match="boom"):
+        await server.stop()
+
+    assert server._worker_stop.is_set()
+
+
+@pytest.mark.asyncio
+async def test_second_stop_waits_for_the_first():
+    events: list[str] = []
+    server = _make_stoppable_server(events)
+
+    first = asyncio.create_task(server.stop())
+    await asyncio.sleep(0)
+    await server.stop()
+
+    assert "plugins" in events
+    await first
