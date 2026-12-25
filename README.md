@@ -340,7 +340,7 @@ TRUSTEDROUTER_API_KEY=your_trustedrouter_api_key
 ```
 
 The built-in `trustedrouter` LLM provider uses `https://api.trustedrouter.com/v1` and
-`deepseek/deepseek-v4-flash`; create a key at https://trustedrouter.com/console/api-keys.
+`deepseek/deepseek-v4-flash`; create a key at https://trustedrouter.com/console/api-keys?utm_source=cyberverse.
 To use another model, copy `infra/config/llm_models/trustedrouter.yaml` to
 `config/llm_models/` and set `model` to any chat model id from
 https://api.trustedrouter.com/v1/models, for example `z-ai/glm-5.4`,

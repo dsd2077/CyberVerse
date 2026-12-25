@@ -125,6 +125,7 @@ def test_load_config_basic():
     assert trustedrouter["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
     assert trustedrouter["base_url"] == "https://api.trustedrouter.com/v1"
     assert trustedrouter["model"] == "deepseek/deepseek-v4-flash"
+    assert trustedrouter["default_headers"] == {"X-Title": "CyberVerse"}
     assert "ws_url" not in config["inference"]["tts"]["qwen"]
     assert "ws_url" not in config["inference"]["asr"]["qwen"]
 

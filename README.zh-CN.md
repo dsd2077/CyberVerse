@@ -292,7 +292,7 @@ TRUSTEDROUTER_API_KEY=your_trustedrouter_api_key
 ```
 
 内置的 `trustedrouter` LLM provider 使用 `https://api.trustedrouter.com/v1` 和
-`deepseek/deepseek-v4-flash`，可在 https://trustedrouter.com/console/api-keys 创建 API Key。
+`deepseek/deepseek-v4-flash`，可在 https://trustedrouter.com/console/api-keys?utm_source=cyberverse 创建 API Key。
 如需使用其他模型，将 `infra/config/llm_models/trustedrouter.yaml` 复制到
 `config/llm_models/`，并把 `model` 设为 https://api.trustedrouter.com/v1/models
 中的任意聊天模型 ID，例如 `z-ai/glm-5.4`、`google/gemini-3.8-flash`、

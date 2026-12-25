@@ -4,3 +4,5 @@ trustedrouter:
     base_url: "https://api.trustedrouter.com/v1"
     model: "deepseek/deepseek-v4-flash"
     temperature: 0.7
+    default_headers:
+        X-Title: "CyberVerse"
