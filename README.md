@@ -333,6 +333,17 @@ The built-in `hopscotch` LLM provider uses `https://api.hopscotchlabs.ai/v1` and
 https://platform.hopscotchlabs.ai/keys. Select `hopscotch` as the character's LLM
 component; existing defaults remain unchanged.
 
+Or Anubis Router's OpenAI-compatible LLM models:
+
+```env
+ANUBIS_ROUTER_API_KEY=your_anubis_router_api_key
+```
+
+The built-in `anubisrouter` LLM provider uses `https://api.anubisrouter.com/v1` and
+`anthropic/claude-sonnet-5.5`. Model ids are `provider/model`; create a key at
+https://anubisrouter.com/console/keys. Select `anubisrouter` as the character's LLM
+component; existing defaults remain unchanged.
+
 Doubao Voice: follow the [Volcengine quick start](https://www.volcengine.com/docs/6561/2119699?lang=zh) to get **App ID** / **API Key**, then fill in `DOUBAO_APP_ID` / `DOUBAO_ACCESS_TOKEN`.
 
 After the stack is running, you can change API keys and service endpoints from the web UI at **`/settings`** instead of editing `config/env` only.

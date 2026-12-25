@@ -28,6 +28,14 @@ def test_hopscotch_template_preserves_container_key(monkeypatch):
     assert config["inference"]["llm"]["worldrouter"]["api_key"] == "sk-worldrouter-test"
 
 
+def test_anubisrouter_template_preserves_container_key(monkeypatch):
+    monkeypatch.setenv("ANUBIS_ROUTER_API_KEY", "anubis-router-test")
+    monkeypatch.setenv("WORLDROUTER_API_KEY", "sk-worldrouter-test")
+    config = load_config("infra/config/cyberverse.yaml")
+    assert config["inference"]["llm"]["anubisrouter"]["api_key"] == "anubis-router-test"
+    assert config["inference"]["llm"]["worldrouter"]["api_key"] == "sk-worldrouter-test"
+
+
 def test_load_config_basic():
     config = load_config("infra/config/cyberverse.yaml")
     assert config["server"]["http_port"] == 8080
@@ -113,6 +121,10 @@ def test_load_config_basic():
     assert hopscotch["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
     assert hopscotch["base_url"] == "https://api.hopscotchlabs.ai/v1"
     assert hopscotch["model"] == "z-ai/glm-5.3"
+    anubisrouter = config["inference"]["llm"]["anubisrouter"]
+    assert anubisrouter["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    assert anubisrouter["base_url"] == "https://api.anubisrouter.com/v1"
+    assert anubisrouter["model"] == "anthropic/claude-sonnet-5.5"
     assert "ws_url" not in config["inference"]["tts"]["qwen"]
     assert "ws_url" not in config["inference"]["asr"]["qwen"]
 

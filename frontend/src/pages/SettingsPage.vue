@@ -35,6 +35,7 @@ function defaultSettings(): Settings {
       bf16_api_key: '',
       worldrouter_api_key: '',
       hopscotch_api_key: '',
+      anubis_router_api_key: '',
     },
     inference: { grpc_addr: 'localhost:50051' },
   }
@@ -59,6 +60,7 @@ function normalizeSettings(data?: LegacySettings): Settings {
       bf16_api_key: data?.model_providers?.bf16_api_key || '',
       worldrouter_api_key: data?.model_providers?.worldrouter_api_key || '',
       hopscotch_api_key: data?.model_providers?.hopscotch_api_key || '',
+      anubis_router_api_key: data?.model_providers?.anubis_router_api_key || '',
     },
     inference: { ...defaults.inference, ...data?.inference },
   }
@@ -412,6 +414,26 @@ async function test() {
               />
               <button @click="toggleShow('hopscotch_key')" class="absolute right-3 top-1/2 -translate-y-1/2 text-cv-text-muted hover:text-cv-text cursor-pointer text-xs">
                 {{ showTokens['hopscotch_key'] ? t('common.hide') : t('common.show') }}
+              </button>
+            </div>
+          </label>
+        </section>
+
+        <!-- Anubis Router -->
+        <section class="bg-cv-surface border border-cv-border rounded-cv-lg p-6">
+          <h3 class="text-sm font-semibold text-cv-text mb-4">Anubis Router</h3>
+          <label class="block">
+            <span class="text-[13px] text-cv-text-secondary">{{ t('settings.anubisRouterApiKey') }}</span>
+            <p class="text-xs text-cv-text-muted mt-1">{{ t('settings.anubisRouterApiKeyHint') }} <a href="https://anubisrouter.com/console/keys" target="_blank" rel="noopener noreferrer" class="text-cv-accent hover:underline">https://anubisrouter.com/console/keys</a></p>
+            <div class="relative mt-1.5">
+              <input
+                v-model="form.model_providers.anubis_router_api_key"
+                :type="showTokens['anubis_router_key'] ? 'text' : 'password'"
+                placeholder="..."
+                class="w-full h-[42px] bg-cv-elevated border border-cv-border rounded-cv-md px-4 pr-10 text-sm text-cv-text placeholder:text-cv-text-muted focus:border-cv-accent focus:outline-none transition-all"
+              />
+              <button @click="toggleShow('anubis_router_key')" class="absolute right-3 top-1/2 -translate-y-1/2 text-cv-text-muted hover:text-cv-text cursor-pointer text-xs">
+                {{ showTokens['anubis_router_key'] ? t('common.hide') : t('common.show') }}
               </button>
             </div>
           </label>
