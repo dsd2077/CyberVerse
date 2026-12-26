@@ -302,7 +302,19 @@ async def test_stop_closes_grpc_before_plugins():
 
     await server.stop()
 
-    assert events[:2] == ["grpc", "plugins"]
+    assert events == ["grpc", "plugins"]
+
+
+@pytest.mark.asyncio
+async def test_stop_shuts_plugins_down_when_grpc_stop_fails():
+    events: list[str] = []
+    server = _make_stoppable_server(events)
+    server.server.stop = AsyncMock(side_effect=RuntimeError("boom"))
+
+    with pytest.raises(RuntimeError, match="boom"):
+        await server.stop()
+
+    assert events == ["plugins"]
 
 
 @pytest.mark.asyncio

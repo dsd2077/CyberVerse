@@ -257,15 +257,21 @@ class InferenceServer:
             try:
                 if self.world_size <= 1:
                     # Refuse new calls and let running ones finish while the plugins
-                    # still work. With several ranks the workers wait for rank 0's
-                    # plugin shutdown, so there it stays first.
-                    await self.server.stop(grace=5)
-                await self.registry.shutdown_all()
-            finally:
-                if self.world_size > 1 and self.rank != 0:
-                    self._worker_stop.set()
+                    # still work.
+                    try:
+                        await self.server.stop(grace=5)
+                    finally:
+                        await self.registry.shutdown_all()
                 else:
-                    await self.server.stop(grace=5)
+                    # The workers wait for rank 0's plugin shutdown, so it comes first.
+                    try:
+                        await self.registry.shutdown_all()
+                    finally:
+                        if self.rank == 0:
+                            await self.server.stop(grace=5)
+                        else:
+                            self._worker_stop.set()
+            finally:
                 if self.memory:
                     await self.memory.client.close()
 
