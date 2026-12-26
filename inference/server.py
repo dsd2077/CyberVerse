@@ -246,19 +246,34 @@ class InferenceServer:
         await self.server.wait_for_termination()
 
     async def stop(self) -> None:
+        # Hold the lock until everything is closed: main() calls stop() again as soon
+        # as the gRPC server has stopped, and must not exit in the middle of it.
         async with self._stop_lock:
             if self._stopped:
                 return
             self._stopped = True
 
-        logger.info("Inference server stopping (rank=%d)...", self.rank)
-        await self.registry.shutdown_all()
-        if self.world_size > 1 and self.rank != 0:
-            self._worker_stop.set()
-        else:
-            await self.server.stop(grace=5)
-        if self.memory:
-            await self.memory.client.close()
+            logger.info("Inference server stopping (rank=%d)...", self.rank)
+            try:
+                if self.world_size <= 1:
+                    # Refuse new calls and let running ones finish while the plugins
+                    # still work.
+                    try:
+                        await self.server.stop(grace=5)
+                    finally:
+                        await self.registry.shutdown_all()
+                else:
+                    # The workers wait for rank 0's plugin shutdown, so it comes first.
+                    try:
+                        await self.registry.shutdown_all()
+                    finally:
+                        if self.rank == 0:
+                            await self.server.stop(grace=5)
+                        else:
+                            self._worker_stop.set()
+            finally:
+                if self.memory:
+                    await self.memory.client.close()
 
 
 async def main(config_path: str) -> None:
