@@ -28,6 +28,14 @@ def test_hopscotch_template_preserves_container_key(monkeypatch):
     assert config["inference"]["llm"]["worldrouter"]["api_key"] == "sk-worldrouter-test"
 
 
+def test_aigrow_template_preserves_container_key(monkeypatch):
+    monkeypatch.setenv("AIGROW_API_KEY", "gw-aigrow-test")
+    monkeypatch.setenv("WORLDROUTER_API_KEY", "sk-worldrouter-test")
+    config = load_config("infra/config/cyberverse.yaml")
+    assert config["inference"]["llm"]["aigrow"]["api_key"] == "gw-aigrow-test"
+    assert config["inference"]["llm"]["worldrouter"]["api_key"] == "sk-worldrouter-test"
+
+
 def test_trustedrouter_template_preserves_container_key(monkeypatch):
     monkeypatch.setenv("TRUSTEDROUTER_API_KEY", "sk-tr-trustedrouter-test")
     monkeypatch.setenv("HOPSCOTCH_API_KEY", "hs-hopscotch-test")
@@ -121,6 +129,10 @@ def test_load_config_basic():
     assert hopscotch["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
     assert hopscotch["base_url"] == "https://api.hopscotchlabs.ai/v1"
     assert hopscotch["model"] == "z-ai/glm-5.3"
+    aigrow = config["inference"]["llm"]["aigrow"]
+    assert aigrow["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    assert aigrow["base_url"] == "https://aigrow.gg/v1"
+    assert aigrow["model"] == "claude-haiku-5.5"
     trustedrouter = config["inference"]["llm"]["trustedrouter"]
     assert trustedrouter["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
     assert trustedrouter["base_url"] == "https://api.trustedrouter.com/v1"
