@@ -188,6 +188,8 @@ export interface ModelProviderSettings {
   bf16_api_key: string
   worldrouter_api_key: string
   hopscotch_api_key: string
+  aigrow_api_key: string
+  trustedrouter_api_key: string
   anubis_router_api_key: string
 }
 

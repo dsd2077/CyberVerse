@@ -129,6 +129,18 @@ func TestDisplayComponentNameHopscotch(t *testing.T) {
 	}
 }
 
+func TestDisplayComponentNameAIGROW(t *testing.T) {
+	if got := displayComponentName("aigrow"); got != "AIGROW" {
+		t.Fatalf("expected AIGROW, got %q", got)
+	}
+}
+
+func TestDisplayComponentNameTrustedRouter(t *testing.T) {
+	if got := displayComponentName("trustedrouter"); got != "TrustedRouter" {
+		t.Fatalf("expected TrustedRouter, got %q", got)
+	}
+}
+
 func TestDisplayComponentNameAnubisRouter(t *testing.T) {
 	if got := displayComponentName("anubisrouter"); got != "Anubis Router" {
 		t.Fatalf("expected Anubis Router, got %q", got)

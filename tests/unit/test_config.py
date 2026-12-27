@@ -28,12 +28,28 @@ def test_hopscotch_template_preserves_container_key(monkeypatch):
     assert config["inference"]["llm"]["worldrouter"]["api_key"] == "sk-worldrouter-test"
 
 
-def test_anubisrouter_template_preserves_container_key(monkeypatch):
-    monkeypatch.setenv("ANUBIS_ROUTER_API_KEY", "anubis-router-test")
+def test_aigrow_template_preserves_container_key(monkeypatch):
+    monkeypatch.setenv("AIGROW_API_KEY", "gw-aigrow-test")
     monkeypatch.setenv("WORLDROUTER_API_KEY", "sk-worldrouter-test")
     config = load_config("infra/config/cyberverse.yaml")
-    assert config["inference"]["llm"]["anubisrouter"]["api_key"] == "anubis-router-test"
+    assert config["inference"]["llm"]["aigrow"]["api_key"] == "gw-aigrow-test"
     assert config["inference"]["llm"]["worldrouter"]["api_key"] == "sk-worldrouter-test"
+
+
+def test_trustedrouter_template_preserves_container_key(monkeypatch):
+    monkeypatch.setenv("TRUSTEDROUTER_API_KEY", "sk-tr-trustedrouter-test")
+    monkeypatch.setenv("HOPSCOTCH_API_KEY", "hs-hopscotch-test")
+    config = load_config("infra/config/cyberverse.yaml")
+    assert config["inference"]["llm"]["trustedrouter"]["api_key"] == "sk-tr-trustedrouter-test"
+    assert config["inference"]["llm"]["hopscotch"]["api_key"] == "hs-hopscotch-test"
+
+
+def test_anubisrouter_template_preserves_container_key(monkeypatch):
+    monkeypatch.setenv("ANUBIS_ROUTER_API_KEY", "anubis-router-test")
+    monkeypatch.setenv("HOPSCOTCH_API_KEY", "hs-hopscotch-test")
+    config = load_config("infra/config/cyberverse.yaml")
+    assert config["inference"]["llm"]["anubisrouter"]["api_key"] == "anubis-router-test"
+    assert config["inference"]["llm"]["hopscotch"]["api_key"] == "hs-hopscotch-test"
 
 
 def test_load_config_basic():
@@ -121,10 +137,19 @@ def test_load_config_basic():
     assert hopscotch["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
     assert hopscotch["base_url"] == "https://api.hopscotchlabs.ai/v1"
     assert hopscotch["model"] == "z-ai/glm-5.3"
+    aigrow = config["inference"]["llm"]["aigrow"]
+    assert aigrow["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    assert aigrow["base_url"] == "https://aigrow.gg/v1"
+    assert aigrow["model"] == "claude-haiku-5.5"
+    trustedrouter = config["inference"]["llm"]["trustedrouter"]
+    assert trustedrouter["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    assert trustedrouter["base_url"] == "https://api.trustedrouter.com/v1"
+    assert trustedrouter["model"] == "deepseek/deepseek-v4-flash"
+    assert trustedrouter["default_headers"] == {"X-Title": "CyberVerse"}
     anubisrouter = config["inference"]["llm"]["anubisrouter"]
     assert anubisrouter["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
     assert anubisrouter["base_url"] == "https://api.anubisrouter.com/v1"
-    assert anubisrouter["model"] == "anthropic/claude-sonnet-5.5"
+    assert anubisrouter["model"] == "deepseek/deepseek-v4.1-flash"
     assert "ws_url" not in config["inference"]["tts"]["qwen"]
     assert "ws_url" not in config["inference"]["asr"]["qwen"]
 

@@ -1,0 +1,6 @@
+aigrow:
+    plugin_class: "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    api_key: "${AIGROW_API_KEY}"
+    base_url: "https://aigrow.gg/v1"
+    model: "claude-haiku-5.5"
+    temperature: 0.7
