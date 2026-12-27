@@ -41,6 +41,27 @@ class TestOpenAILLMPlugin:
         assert plugin.model == "deepseek-ai/deepseek-v4-flash"
 
     @pytest.mark.asyncio
+    async def test_configured_default_headers_reach_the_client(self):
+        plugin = OpenAILLMPlugin()
+        config = PluginConfig(
+            plugin_name="llm.trustedrouter",
+            params={
+                "api_key": "test-key",
+                "base_url": "https://api.trustedrouter.com/v1",
+                "default_headers": {"X-Title": "CyberVerse"},
+            },
+        )
+
+        with patch("openai.AsyncOpenAI") as client:
+            await plugin.initialize(config)
+
+        client.assert_called_once_with(
+            api_key="test-key",
+            base_url="https://api.trustedrouter.com/v1",
+            default_headers={"X-Title": "CyberVerse"},
+        )
+
+    @pytest.mark.asyncio
     async def test_openai_can_use_environment_key(self, monkeypatch):
         monkeypatch.setenv("OPENAI_API_KEY", "openai-only")
         plugin = OpenAILLMPlugin()

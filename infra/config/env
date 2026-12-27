@@ -63,6 +63,9 @@ OPPER_API_KEY=your_opper_api_key
 # Hopscotch OpenAI-compatible LLM models.
 # HOPSCOTCH_API_KEY=your_hopscotch_api_key
 
+# TrustedRouter OpenAI-compatible LLM models.
+# TRUSTEDROUTER_API_KEY=your_trustedrouter_api_key
+
 # Digital human providers
 
 # Baidu Xiling live avatar and offline video synthesis.

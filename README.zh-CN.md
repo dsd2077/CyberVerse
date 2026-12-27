@@ -285,6 +285,21 @@ HOPSCOTCH_API_KEY=your_hopscotch_api_key
 https://platform.hopscotchlabs.ai/keys 创建 API Key。在角色的 LLM 组件中选择 `hopscotch` 即可，
 现有默认配置保持不变。
 
+或者使用 TrustedRouter 的 OpenAI 兼容 LLM：
+
+```env
+TRUSTEDROUTER_API_KEY=your_trustedrouter_api_key
+```
+
+内置的 `trustedrouter` LLM provider 使用 `https://api.trustedrouter.com/v1` 和
+`deepseek/deepseek-v4-flash`，可在 https://trustedrouter.com/console/api-keys?utm_source=cyberverse 创建 API Key。
+如需使用其他模型，将 `infra/config/llm_models/trustedrouter.yaml` 复制到
+`config/llm_models/`，并把 `model` 设为 https://api.trustedrouter.com/v1/models
+中的任意聊天模型 ID，例如 `z-ai/glm-5.4`、`google/gemini-3.8-flash`、
+`x-ai/grok-4.7` 或 `mistralai/mistral-large-4`。CyberVerse 始终会发送
+`temperature`，请选择 `supported_parameters` 中包含该参数的模型。
+在角色的 LLM 组件中选择 `trustedrouter` 即可，现有默认配置保持不变。
+
 豆包语音：按照 [火山引擎快速入门](https://www.volcengine.com/docs/6561/2119699?lang=zh) 获取 **App ID** / **API Key**，并填入 `DOUBAO_APP_ID` / `DOUBAO_ACCESS_TOKEN`。
 
 服务启动后，你也可以在 Web UI 的 **`/settings`** 页面修改 API Key 和服务端点，而不必只依赖编辑 `config/env`。
