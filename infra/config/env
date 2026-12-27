@@ -69,6 +69,9 @@ OPPER_API_KEY=your_opper_api_key
 # TrustedRouter OpenAI-compatible LLM models.
 # TRUSTEDROUTER_API_KEY=your_trustedrouter_api_key
 
+# HaryAI OpenAI-compatible LLM models.
+# HARYAI_API_KEY=your_haryai_api_key
+
 # Digital human providers
 
 # Baidu Xiling live avatar and offline video synthesis.

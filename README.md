@@ -360,6 +360,17 @@ CyberVerse always sends `temperature`, so pick a model that lists it in
 `supported_parameters`. Select `trustedrouter` as the character's LLM
 component; existing defaults remain unchanged.
 
+Or HaryAI's OpenAI-compatible LLM models:
+
+```env
+HARYAI_API_KEY=your_haryai_api_key
+```
+
+The built-in `haryai` LLM provider uses `https://api.haryai.com/v1` and
+`deepseek-flash`. HaryAI is a prepaid third-party gateway; create a key at
+https://haryai.com/en/dashboard. Select `haryai` as the character's LLM
+component; existing defaults remain unchanged.
+
 Doubao Voice: follow the [Volcengine quick start](https://www.volcengine.com/docs/6561/2119699?lang=zh) to get **App ID** / **API Key**, then fill in `DOUBAO_APP_ID` / `DOUBAO_ACCESS_TOKEN`.
 
 After the stack is running, you can change API keys and service endpoints from the web UI at **`/settings`** instead of editing `config/env` only.

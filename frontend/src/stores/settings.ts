@@ -26,6 +26,7 @@ export const useSettingsStore = defineStore('settings', () => {
       s.model_providers?.hopscotch_api_key ||
       s.model_providers?.aigrow_api_key ||
       s.model_providers?.trustedrouter_api_key ||
+      s.model_providers?.haryai_api_key ||
       s.doubao.api_key ||
       s.doubao.access_token
     )

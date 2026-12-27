@@ -56,6 +56,7 @@ type ModelProviderSettings struct {
 	HopscotchAPIKey        string `json:"hopscotch_api_key"`
 	AigrowAPIKey           string `json:"aigrow_api_key"`
 	TrustedRouterAPIKey    string `json:"trustedrouter_api_key"`
+	HaryAIAPIKey           string `json:"haryai_api_key"`
 }
 
 type LLMSettings struct {
@@ -160,6 +161,7 @@ var settingsFields = []settingsField{
 	{"HOPSCOTCH_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.HopscotchAPIKey }},
 	{"AIGROW_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.AigrowAPIKey }},
 	{"TRUSTEDROUTER_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.TrustedRouterAPIKey }},
+	{"HARYAI_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.HaryAIAPIKey }},
 	{"GRPC_INFERENCE_ADDR", false, func(s *SettingsResponse) string { return s.Inference.GRPCAddr }},
 }
 
@@ -212,6 +214,7 @@ func (r *Router) handleGetSettings(w http.ResponseWriter, req *http.Request) {
 			HopscotchAPIKey:        os.Getenv("HOPSCOTCH_API_KEY"),
 			AigrowAPIKey:           os.Getenv("AIGROW_API_KEY"),
 			TrustedRouterAPIKey:    os.Getenv("TRUSTEDROUTER_API_KEY"),
+			HaryAIAPIKey:           os.Getenv("HARYAI_API_KEY"),
 		},
 		LLM: LLMSettings{
 			APIKey:      os.Getenv("OPENAI_API_KEY"),
@@ -251,6 +254,7 @@ func (r *Router) handleGetSettings(w http.ResponseWriter, req *http.Request) {
 	resp.ModelProviders.HopscotchAPIKey = maskSecret(resp.ModelProviders.HopscotchAPIKey)
 	resp.ModelProviders.AigrowAPIKey = maskSecret(resp.ModelProviders.AigrowAPIKey)
 	resp.ModelProviders.TrustedRouterAPIKey = maskSecret(resp.ModelProviders.TrustedRouterAPIKey)
+	resp.ModelProviders.HaryAIAPIKey = maskSecret(resp.ModelProviders.HaryAIAPIKey)
 	resp.LLM.APIKey = maskSecret(resp.LLM.APIKey)
 	writeJSON(w, http.StatusOK, resp)
 }

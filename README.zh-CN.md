@@ -311,6 +311,17 @@ TRUSTEDROUTER_API_KEY=your_trustedrouter_api_key
 `temperature`，请选择 `supported_parameters` 中包含该参数的模型。
 在角色的 LLM 组件中选择 `trustedrouter` 即可，现有默认配置保持不变。
 
+或者使用 HaryAI 的 OpenAI 兼容 LLM：
+
+```env
+HARYAI_API_KEY=your_haryai_api_key
+```
+
+内置的 `haryai` LLM provider 使用 `https://api.haryai.com/v1` 和
+`deepseek-flash`。HaryAI 是预付费的第三方网关，可在
+https://haryai.com/zh/dashboard 创建 API Key。在角色的 LLM 组件中选择 `haryai` 即可，
+现有默认配置保持不变。
+
 豆包语音：按照 [火山引擎快速入门](https://www.volcengine.com/docs/6561/2119699?lang=zh) 获取 **App ID** / **API Key**，并填入 `DOUBAO_APP_ID` / `DOUBAO_ACCESS_TOKEN`。
 
 服务启动后，你也可以在 Web UI 的 **`/settings`** 页面修改 API Key 和服务端点，而不必只依赖编辑 `config/env`。
