@@ -190,6 +190,7 @@ export interface ModelProviderSettings {
   hopscotch_api_key: string
   aigrow_api_key: string
   trustedrouter_api_key: string
+  voight_api_key: string
 }
 
 export interface InferenceSettings {

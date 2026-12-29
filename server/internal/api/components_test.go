@@ -140,3 +140,9 @@ func TestDisplayComponentNameTrustedRouter(t *testing.T) {
 		t.Fatalf("expected TrustedRouter, got %q", got)
 	}
 }
+
+func TestDisplayComponentNameVoight(t *testing.T) {
+	if got := displayComponentName("voight"); got != "Voight" {
+		t.Fatalf("expected Voight, got %q", got)
+	}
+}

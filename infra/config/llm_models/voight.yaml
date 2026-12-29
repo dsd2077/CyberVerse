@@ -1,0 +1,6 @@
+voight:
+    plugin_class: "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    api_key: "${VOIGHT_API_KEY}"
+    base_url: "https://gateway.voight.xyz/v1"
+    model: "qwen/qwen4-35b-a3b"
+    temperature: 0.7
