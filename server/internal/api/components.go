@@ -254,6 +254,8 @@ func displayComponentName(id string) string {
 		return "AIGROW"
 	case "trustedrouter":
 		return "TrustedRouter"
+	case "nodecode":
+		return "Nodecode"
 	case "whisper":
 		return "Whisper"
 	case "funasr":

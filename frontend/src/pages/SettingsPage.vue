@@ -37,6 +37,7 @@ function defaultSettings(): Settings {
       hopscotch_api_key: '',
       aigrow_api_key: '',
       trustedrouter_api_key: '',
+      nodecode_api_key: '',
     },
     inference: { grpc_addr: 'localhost:50051' },
   }
@@ -63,6 +64,7 @@ function normalizeSettings(data?: LegacySettings): Settings {
       hopscotch_api_key: data?.model_providers?.hopscotch_api_key || '',
       aigrow_api_key: data?.model_providers?.aigrow_api_key || '',
       trustedrouter_api_key: data?.model_providers?.trustedrouter_api_key || '',
+      nodecode_api_key: data?.model_providers?.nodecode_api_key || '',
     },
     inference: { ...defaults.inference, ...data?.inference },
   }
@@ -454,6 +456,25 @@ async function test() {
               />
               <button @click="toggleShow('trustedrouter_key')" class="absolute right-3 top-1/2 -translate-y-1/2 text-cv-text-muted hover:text-cv-text cursor-pointer text-xs">
                 {{ showTokens['trustedrouter_key'] ? t('common.hide') : t('common.show') }}
+              </button>
+            </div>
+          </label>
+        </section>
+
+        <!-- Nodecode -->
+        <section class="bg-cv-surface border border-cv-border rounded-cv-lg p-6">
+          <h3 class="text-sm font-semibold text-cv-text mb-4">Nodecode</h3>
+          <label class="block">
+            <span class="text-[13px] text-cv-text-secondary">API Key</span>
+            <div class="relative mt-1.5">
+              <input
+                v-model="form.model_providers.nodecode_api_key"
+                :type="showTokens['nodecode_key'] ? 'text' : 'password'"
+                placeholder="sk-nc-..."
+                class="w-full h-[42px] bg-cv-elevated border border-cv-border rounded-cv-md px-4 pr-10 text-sm text-cv-text placeholder:text-cv-text-muted focus:border-cv-accent focus:outline-none transition-all"
+              />
+              <button @click="toggleShow('nodecode_key')" class="absolute right-3 top-1/2 -translate-y-1/2 text-cv-text-muted hover:text-cv-text cursor-pointer text-xs">
+                {{ showTokens['nodecode_key'] ? t('common.hide') : t('common.show') }}
               </button>
             </div>
           </label>

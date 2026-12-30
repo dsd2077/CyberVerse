@@ -44,6 +44,12 @@ def test_trustedrouter_template_preserves_container_key(monkeypatch):
     assert config["inference"]["llm"]["hopscotch"]["api_key"] == "hs-hopscotch-test"
 
 
+def test_nodecode_template_preserves_container_key(monkeypatch):
+    monkeypatch.setenv("NODECODE_API_KEY", "sk-nc-nodecode-test")
+    config = load_config("infra/config/cyberverse.yaml")
+    assert config["inference"]["llm"]["nodecode"]["api_key"] == "sk-nc-nodecode-test"
+
+
 def test_load_config_basic():
     config = load_config("infra/config/cyberverse.yaml")
     assert config["server"]["http_port"] == 8080
@@ -138,6 +144,10 @@ def test_load_config_basic():
     assert trustedrouter["base_url"] == "https://api.trustedrouter.com/v1"
     assert trustedrouter["model"] == "deepseek/deepseek-v4-flash"
     assert trustedrouter["default_headers"] == {"X-Title": "CyberVerse"}
+    nodecode = config["inference"]["llm"]["nodecode"]
+    assert nodecode["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    assert nodecode["base_url"] == "https://api.nodecode.ai/v1"
+    assert nodecode["model"] == "nodecode-cyber-v1"
     assert "ws_url" not in config["inference"]["tts"]["qwen"]
     assert "ws_url" not in config["inference"]["asr"]["qwen"]
 
