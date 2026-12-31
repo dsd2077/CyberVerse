@@ -140,3 +140,9 @@ func TestDisplayComponentNameTrustedRouter(t *testing.T) {
 		t.Fatalf("expected TrustedRouter, got %q", got)
 	}
 }
+
+func TestDisplayComponentNameQuickSilverPro(t *testing.T) {
+	if got := displayComponentName("quicksilverpro"); got != "QuickSilver Pro" {
+		t.Fatalf("expected QuickSilver Pro, got %q", got)
+	}
+}

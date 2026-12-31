@@ -69,6 +69,9 @@ OPPER_API_KEY=your_opper_api_key
 # TrustedRouter OpenAI-compatible LLM models.
 # TRUSTEDROUTER_API_KEY=your_trustedrouter_api_key
 
+# QuickSilver Pro OpenAI-compatible LLM models.
+# QUICKSILVERPRO_API_KEY=your_quicksilverpro_api_key
+
 # Digital human providers
 
 # Baidu Xiling live avatar and offline video synthesis.

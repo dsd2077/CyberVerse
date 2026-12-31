@@ -360,6 +360,18 @@ CyberVerse always sends `temperature`, so pick a model that lists it in
 `supported_parameters`. Select `trustedrouter` as the character's LLM
 component; existing defaults remain unchanged.
 
+Or QuickSilver Pro's OpenAI-compatible LLM models:
+
+```env
+QUICKSILVERPRO_API_KEY=your_quicksilverpro_api_key
+```
+
+The built-in `quicksilverpro` LLM provider uses `https://api.quicksilverpro.io/v1` and
+`deepseek-v4.1-flash-1214` with reasoning off, for faster spoken replies. Model ids have
+no vendor prefix; `glm-5.4` and `gpt-6.2-sol` reject `reasoning_effort: none`, so
+remove `extra_body` from the YAML to use them. Create a key at https://quicksilverpro.io/dashboard/.
+Select `quicksilverpro` as the character's LLM component; existing defaults remain unchanged.
+
 Doubao Voice: follow the [Volcengine quick start](https://www.volcengine.com/docs/6561/2119699?lang=zh) to get **App ID** / **API Key**, then fill in `DOUBAO_APP_ID` / `DOUBAO_ACCESS_TOKEN`.
 
 After the stack is running, you can change API keys and service endpoints from the web UI at **`/settings`** instead of editing `config/env` only.

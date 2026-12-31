@@ -1,0 +1,8 @@
+quicksilverpro:
+    plugin_class: "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    api_key: "${QUICKSILVERPRO_API_KEY}"
+    base_url: "https://api.quicksilverpro.io/v1"
+    model: "deepseek-v4.1-flash-1214"
+    temperature: 0.7
+    extra_body:
+        reasoning_effort: "none" # Disable thinking for faster spoken replies.
