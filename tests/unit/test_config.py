@@ -44,6 +44,14 @@ def test_trustedrouter_template_preserves_container_key(monkeypatch):
     assert config["inference"]["llm"]["hopscotch"]["api_key"] == "hs-hopscotch-test"
 
 
+def test_aiapi_network_template_preserves_container_key(monkeypatch):
+    monkeypatch.setenv("AI_API_KEY", "aiapi-network-test")
+    monkeypatch.setenv("HOPSCOTCH_API_KEY", "hs-hopscotch-test")
+    config = load_config("infra/config/cyberverse.yaml")
+    assert config["inference"]["llm"]["aiapi-network"]["api_key"] == "aiapi-network-test"
+    assert config["inference"]["llm"]["hopscotch"]["api_key"] == "hs-hopscotch-test"
+
+
 def test_load_config_basic():
     config = load_config("infra/config/cyberverse.yaml")
     assert config["server"]["http_port"] == 8080
@@ -138,6 +146,11 @@ def test_load_config_basic():
     assert trustedrouter["base_url"] == "https://api.trustedrouter.com/v1"
     assert trustedrouter["model"] == "deepseek/deepseek-v4-flash"
     assert trustedrouter["default_headers"] == {"X-Title": "CyberVerse"}
+    aiapi_network = config["inference"]["llm"]["aiapi-network"]
+    assert aiapi_network["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    assert aiapi_network["base_url"] == "https://api.aiapi.network/v1"
+    assert aiapi_network["model"] == "deepseek-v4.1-flash-1214"
+    assert aiapi_network["default_headers"] == {"X-Title": "CyberVerse"}
     assert "ws_url" not in config["inference"]["tts"]["qwen"]
     assert "ws_url" not in config["inference"]["asr"]["qwen"]
 

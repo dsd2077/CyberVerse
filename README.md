@@ -360,6 +360,22 @@ CyberVerse always sends `temperature`, so pick a model that lists it in
 `supported_parameters`. Select `trustedrouter` as the character's LLM
 component; existing defaults remain unchanged.
 
+Or AI API (aiapi.network), a hosted API that serves models from several labs
+through an OpenAI-compatible endpoint:
+
+```env
+AI_API_KEY=your_ai_api_key
+```
+
+The built-in `aiapi-network` LLM provider uses `https://api.aiapi.network/v1` and
+`deepseek-v4.1-flash-1214`; create a key at https://aiapi.network/keys.
+To use another model, copy `infra/config/llm_models/aiapi-network.yaml` to
+`config/llm_models/` and set `model` to a text model id from
+https://aiapi.network/models or `GET /v1/models` (needs the key). Model ids have no
+vendor prefix. CyberVerse always sends `temperature`, so pick a model that accepts
+it. Select `aiapi-network` as the character's LLM component; existing defaults
+remain unchanged. Docs: https://docs.aiapi.network
+
 Doubao Voice: follow the [Volcengine quick start](https://www.volcengine.com/docs/6561/2119699?lang=zh) to get **App ID** / **API Key**, then fill in `DOUBAO_APP_ID` / `DOUBAO_ACCESS_TOKEN`.
 
 After the stack is running, you can change API keys and service endpoints from the web UI at **`/settings`** instead of editing `config/env` only.
