@@ -247,7 +247,7 @@ UBERLLM_API_KEY=your_uberllm_api_key
 ```
 
 The built-in `uberllm` LLM provider uses `https://api.martllm.com/v1` and
-`openai/gpt-5.4-mini`. Select `uberllm` as the character's LLM
+`google/gemini-3.7-flash`. Select `uberllm` as the character's LLM
 component; existing defaults remain unchanged.
 
 Or Runcrate's OpenAI-compatible open-weight LLM models:

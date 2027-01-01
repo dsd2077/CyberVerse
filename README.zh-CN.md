@@ -200,7 +200,7 @@ UBERLLM_API_KEY=your_uberllm_api_key
 ```
 
 内置的 `uberllm` LLM provider 使用 `https://api.martllm.com/v1` 和
-`openai/gpt-5.4-mini`。在角色的 LLM 组件中选择 `uberllm` 即可，
+`google/gemini-3.7-flash`。在角色的 LLM 组件中选择 `uberllm` 即可，
 现有默认配置保持不变。
 
 或者使用 Runcrate 的 OpenAI 兼容开源权重 LLM：
