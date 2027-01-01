@@ -1,0 +1,6 @@
+haryai:
+    plugin_class: "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    api_key: "${HARYAI_API_KEY}"
+    base_url: "https://api.haryai.com/v1"
+    model: "deepseek-flash"
+    temperature: 0.7

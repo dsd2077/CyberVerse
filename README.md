@@ -360,6 +360,44 @@ CyberVerse always sends `temperature`, so pick a model that lists it in
 `supported_parameters`. Select `trustedrouter` as the character's LLM
 component; existing defaults remain unchanged.
 
+Or Anubis Router's OpenAI-compatible LLM models:
+
+```env
+ANUBIS_ROUTER_API_KEY=your_anubis_router_api_key
+```
+
+The built-in `anubisrouter` LLM provider uses `https://api.anubisrouter.com/v1` and
+`deepseek/deepseek-v4.1-flash`. Model ids are `maker/model`, listed at
+https://anubisrouter.com/models; create a key at https://anubisrouter.com/console/keys.
+CyberVerse always sends `temperature`, which the newest Claude models refuse, so pick a
+model that takes it. Select `anubisrouter` as the character's LLM
+component; existing defaults remain unchanged.
+
+Or HaryAI's OpenAI-compatible LLM models:
+
+```env
+HARYAI_API_KEY=your_haryai_api_key
+```
+
+The built-in `haryai` LLM provider uses `https://api.haryai.com/v1` and
+`deepseek-flash`. HaryAI is a prepaid third-party gateway; create a key at
+https://haryai.com/en/dashboard. Select `haryai` as the character's LLM
+component; existing defaults remain unchanged.
+
+Or Voight's OpenAI-compatible LLM models:
+
+```env
+VOIGHT_API_KEY=your_voight_api_key
+```
+
+The built-in `voight` LLM provider uses `https://gateway.voight.xyz/v1` and
+`qwen/qwen4-35b-a3b`; create a key at https://dashboard.voight.xyz/keys.
+To use another model, copy `infra/config/llm_models/voight.yaml` to
+`config/llm_models/` and set `model` to any id from
+https://gateway.voight.xyz/v1/models, for example `qwen/qwen3.8-27b` or
+`z-ai/glm-5.3-flash`. Select `voight` as the character's LLM component;
+existing defaults remain unchanged.
+
 Or Nodecode's OpenAI-compatible LLM model:
 
 ```env

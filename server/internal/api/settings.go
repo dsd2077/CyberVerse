@@ -56,6 +56,9 @@ type ModelProviderSettings struct {
 	HopscotchAPIKey        string `json:"hopscotch_api_key"`
 	AigrowAPIKey           string `json:"aigrow_api_key"`
 	TrustedRouterAPIKey    string `json:"trustedrouter_api_key"`
+	AnubisRouterAPIKey     string `json:"anubis_router_api_key"`
+	HaryAIAPIKey           string `json:"haryai_api_key"`
+	VoightAPIKey           string `json:"voight_api_key"`
 	NodecodeAPIKey         string `json:"nodecode_api_key"`
 }
 
@@ -161,6 +164,9 @@ var settingsFields = []settingsField{
 	{"HOPSCOTCH_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.HopscotchAPIKey }},
 	{"AIGROW_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.AigrowAPIKey }},
 	{"TRUSTEDROUTER_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.TrustedRouterAPIKey }},
+	{"ANUBIS_ROUTER_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.AnubisRouterAPIKey }},
+	{"HARYAI_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.HaryAIAPIKey }},
+	{"VOIGHT_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.VoightAPIKey }},
 	{"NODECODE_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.NodecodeAPIKey }},
 	{"GRPC_INFERENCE_ADDR", false, func(s *SettingsResponse) string { return s.Inference.GRPCAddr }},
 }
@@ -214,6 +220,9 @@ func (r *Router) handleGetSettings(w http.ResponseWriter, req *http.Request) {
 			HopscotchAPIKey:        os.Getenv("HOPSCOTCH_API_KEY"),
 			AigrowAPIKey:           os.Getenv("AIGROW_API_KEY"),
 			TrustedRouterAPIKey:    os.Getenv("TRUSTEDROUTER_API_KEY"),
+			AnubisRouterAPIKey:     os.Getenv("ANUBIS_ROUTER_API_KEY"),
+			HaryAIAPIKey:           os.Getenv("HARYAI_API_KEY"),
+			VoightAPIKey:           os.Getenv("VOIGHT_API_KEY"),
 			NodecodeAPIKey:         os.Getenv("NODECODE_API_KEY"),
 		},
 		LLM: LLMSettings{
@@ -254,6 +263,9 @@ func (r *Router) handleGetSettings(w http.ResponseWriter, req *http.Request) {
 	resp.ModelProviders.HopscotchAPIKey = maskSecret(resp.ModelProviders.HopscotchAPIKey)
 	resp.ModelProviders.AigrowAPIKey = maskSecret(resp.ModelProviders.AigrowAPIKey)
 	resp.ModelProviders.TrustedRouterAPIKey = maskSecret(resp.ModelProviders.TrustedRouterAPIKey)
+	resp.ModelProviders.AnubisRouterAPIKey = maskSecret(resp.ModelProviders.AnubisRouterAPIKey)
+	resp.ModelProviders.HaryAIAPIKey = maskSecret(resp.ModelProviders.HaryAIAPIKey)
+	resp.ModelProviders.VoightAPIKey = maskSecret(resp.ModelProviders.VoightAPIKey)
 	resp.ModelProviders.NodecodeAPIKey = maskSecret(resp.ModelProviders.NodecodeAPIKey)
 	resp.LLM.APIKey = maskSecret(resp.LLM.APIKey)
 	writeJSON(w, http.StatusOK, resp)
