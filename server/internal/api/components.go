@@ -260,6 +260,8 @@ func displayComponentName(id string) string {
 		return "HaryAI"
 	case "voight":
 		return "Voight"
+	case "nodecode":
+		return "Nodecode"
 	case "whisper":
 		return "Whisper"
 	case "funasr":

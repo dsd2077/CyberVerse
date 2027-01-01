@@ -158,3 +158,9 @@ func TestDisplayComponentNameVoight(t *testing.T) {
 		t.Fatalf("expected Voight, got %q", got)
 	}
 }
+
+func TestDisplayComponentNameNodecode(t *testing.T) {
+	if got := displayComponentName("nodecode"); got != "Nodecode" {
+		t.Fatalf("expected Nodecode, got %q", got)
+	}
+}
