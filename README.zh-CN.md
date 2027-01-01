@@ -311,6 +311,66 @@ TRUSTEDROUTER_API_KEY=your_trustedrouter_api_key
 `temperature`，请选择 `supported_parameters` 中包含该参数的模型。
 在角色的 LLM 组件中选择 `trustedrouter` 即可，现有默认配置保持不变。
 
+或者使用 Anubis Router 的 OpenAI 兼容 LLM：
+
+```env
+ANUBIS_ROUTER_API_KEY=your_anubis_router_api_key
+```
+
+内置的 `anubisrouter` LLM provider 使用 `https://api.anubisrouter.com/v1` 和
+`deepseek/deepseek-v4.1-flash`。模型 ID 格式为 `厂商/模型`，列表见
+https://anubisrouter.com/models，可在 https://anubisrouter.com/console/keys 创建 API Key。
+CyberVerse 始终会发送 `temperature`，而最新的 Claude 模型不接受该参数，请选择接受它的模型。
+在角色的 LLM 组件中选择 `anubisrouter` 即可，现有默认配置保持不变。
+
+或者使用 HaryAI 的 OpenAI 兼容 LLM：
+
+```env
+HARYAI_API_KEY=your_haryai_api_key
+```
+
+内置的 `haryai` LLM provider 使用 `https://api.haryai.com/v1` 和
+`deepseek-flash`。HaryAI 是预付费的第三方网关，可在
+https://haryai.com/zh/dashboard 创建 API Key。在角色的 LLM 组件中选择 `haryai` 即可，
+现有默认配置保持不变。
+
+或者使用 Voight 的 OpenAI 兼容 LLM：
+
+```env
+VOIGHT_API_KEY=your_voight_api_key
+```
+
+内置的 `voight` LLM provider 使用 `https://gateway.voight.xyz/v1` 和
+`qwen/qwen4-35b-a3b`，可在 https://dashboard.voight.xyz/keys 创建 API Key。
+如需使用其他模型，将 `infra/config/llm_models/voight.yaml` 复制到
+`config/llm_models/`，并把 `model` 设为 https://gateway.voight.xyz/v1/models
+中的任意模型 ID，例如 `qwen/qwen3.8-27b` 或 `z-ai/glm-5.3-flash`。
+在角色的 LLM 组件中选择 `voight` 即可，现有默认配置保持不变。
+
+或者使用 Nodecode 的 OpenAI 兼容 LLM：
+
+```env
+NODECODE_API_KEY=your_nodecode_api_key
+```
+
+内置的 `nodecode` LLM provider 使用 `https://api.nodecode.ai/v1` 和
+`nodecode-cyber-v1`（无审查版 DeepSeek V4.1 Flash），可在 https://nodecode.ai/account/keys 创建 API Key。
+在角色的 LLM 组件中选择 `nodecode` 即可，现有默认配置保持不变。
+
+或者使用 AI API (aiapi.network)：通过 OpenAI 兼容接口提供多家实验室模型的托管 API：
+
+```env
+AI_API_KEY=your_ai_api_key
+```
+
+内置的 `aiapi-network` LLM provider 使用 `https://api.aiapi.network/v1` 和
+`deepseek-v4.1-flash-1214`，可在 https://aiapi.network/keys 创建 API Key。
+如需使用其他模型，将 `infra/config/llm_models/aiapi-network.yaml` 复制到
+`config/llm_models/`，并把 `model` 设为 https://aiapi.network/models 或
+`GET /v1/models`（需要 API Key）中的文本模型 ID。模型 ID 不带厂商前缀。CyberVerse
+始终会发送 `temperature`，请选择接受该参数的模型。在角色的 LLM 组件中选择
+`aiapi-network` 即可，现有默认配置保持不变。文档：https://docs.aiapi.network
+
 或者使用 QuickSilver Pro 的 OpenAI 兼容 LLM：
 
 ```env

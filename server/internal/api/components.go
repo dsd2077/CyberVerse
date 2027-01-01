@@ -254,6 +254,16 @@ func displayComponentName(id string) string {
 		return "AIGROW"
 	case "trustedrouter":
 		return "TrustedRouter"
+	case "anubisrouter":
+		return "Anubis Router"
+	case "haryai":
+		return "HaryAI"
+	case "voight":
+		return "Voight"
+	case "nodecode":
+		return "Nodecode"
+	case "aiapi-network":
+		return "AI API (aiapi.network)"
 	case "quicksilverpro":
 		return "QuickSilver Pro"
 	case "whisper":

@@ -44,6 +44,42 @@ def test_trustedrouter_template_preserves_container_key(monkeypatch):
     assert config["inference"]["llm"]["hopscotch"]["api_key"] == "hs-hopscotch-test"
 
 
+def test_anubisrouter_template_preserves_container_key(monkeypatch):
+    monkeypatch.setenv("ANUBIS_ROUTER_API_KEY", "anubis-router-test")
+    monkeypatch.setenv("HOPSCOTCH_API_KEY", "hs-hopscotch-test")
+    config = load_config("infra/config/cyberverse.yaml")
+    assert config["inference"]["llm"]["anubisrouter"]["api_key"] == "anubis-router-test"
+    assert config["inference"]["llm"]["hopscotch"]["api_key"] == "hs-hopscotch-test"
+
+
+def test_haryai_template_preserves_container_key(monkeypatch):
+    monkeypatch.setenv("HARYAI_API_KEY", "sk-haryai-test")
+    monkeypatch.setenv("HOPSCOTCH_API_KEY", "hs-hopscotch-test")
+    config = load_config("infra/config/cyberverse.yaml")
+    assert config["inference"]["llm"]["haryai"]["api_key"] == "sk-haryai-test"
+    assert config["inference"]["llm"]["hopscotch"]["api_key"] == "hs-hopscotch-test"
+
+
+def test_voight_template_preserves_container_key(monkeypatch):
+    monkeypatch.setenv("VOIGHT_API_KEY", "vk-voight-test")
+    config = load_config("infra/config/cyberverse.yaml")
+    assert config["inference"]["llm"]["voight"]["api_key"] == "vk-voight-test"
+
+
+def test_nodecode_template_preserves_container_key(monkeypatch):
+    monkeypatch.setenv("NODECODE_API_KEY", "sk-nc-nodecode-test")
+    config = load_config("infra/config/cyberverse.yaml")
+    assert config["inference"]["llm"]["nodecode"]["api_key"] == "sk-nc-nodecode-test"
+
+
+def test_aiapi_network_template_preserves_container_key(monkeypatch):
+    monkeypatch.setenv("AI_API_KEY", "aiapi-network-test")
+    monkeypatch.setenv("HOPSCOTCH_API_KEY", "hs-hopscotch-test")
+    config = load_config("infra/config/cyberverse.yaml")
+    assert config["inference"]["llm"]["aiapi-network"]["api_key"] == "aiapi-network-test"
+    assert config["inference"]["llm"]["hopscotch"]["api_key"] == "hs-hopscotch-test"
+
+
 def test_quicksilverpro_template_preserves_container_key(monkeypatch):
     monkeypatch.setenv("QUICKSILVERPRO_API_KEY", "sk-quicksilverpro-test")
     monkeypatch.setenv("TRUSTEDROUTER_API_KEY", "sk-tr-trustedrouter-test")
@@ -146,6 +182,27 @@ def test_load_config_basic():
     assert trustedrouter["base_url"] == "https://api.trustedrouter.com/v1"
     assert trustedrouter["model"] == "deepseek/deepseek-v4-flash"
     assert trustedrouter["default_headers"] == {"X-Title": "CyberVerse"}
+    anubisrouter = config["inference"]["llm"]["anubisrouter"]
+    assert anubisrouter["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    assert anubisrouter["base_url"] == "https://api.anubisrouter.com/v1"
+    assert anubisrouter["model"] == "deepseek/deepseek-v4.1-flash"
+    haryai = config["inference"]["llm"]["haryai"]
+    assert haryai["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    assert haryai["base_url"] == "https://api.haryai.com/v1"
+    assert haryai["model"] == "deepseek-flash"
+    voight = config["inference"]["llm"]["voight"]
+    assert voight["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    assert voight["base_url"] == "https://gateway.voight.xyz/v1"
+    assert voight["model"] == "qwen/qwen4-35b-a3b"
+    nodecode = config["inference"]["llm"]["nodecode"]
+    assert nodecode["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    assert nodecode["base_url"] == "https://api.nodecode.ai/v1"
+    assert nodecode["model"] == "nodecode-cyber-v1"
+    aiapi_network = config["inference"]["llm"]["aiapi-network"]
+    assert aiapi_network["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    assert aiapi_network["base_url"] == "https://api.aiapi.network/v1"
+    assert aiapi_network["model"] == "deepseek-v4.1-flash-1214"
+    assert aiapi_network["default_headers"] == {"X-Title": "CyberVerse"}
     quicksilverpro = config["inference"]["llm"]["quicksilverpro"]
     assert quicksilverpro["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
     assert quicksilverpro["base_url"] == "https://api.quicksilverpro.io/v1"

@@ -69,6 +69,21 @@ OPPER_API_KEY=your_opper_api_key
 # TrustedRouter OpenAI-compatible LLM models.
 # TRUSTEDROUTER_API_KEY=your_trustedrouter_api_key
 
+# Anubis Router OpenAI-compatible LLM models.
+# ANUBIS_ROUTER_API_KEY=your_anubis_router_api_key
+
+# HaryAI OpenAI-compatible LLM models.
+# HARYAI_API_KEY=your_haryai_api_key
+
+# Voight OpenAI-compatible LLM models.
+# VOIGHT_API_KEY=your_voight_api_key
+
+# Nodecode OpenAI-compatible LLM model.
+# NODECODE_API_KEY=your_nodecode_api_key
+
+# AI API (aiapi.network) OpenAI-compatible LLM models.
+# AI_API_KEY=your_ai_api_key
+
 # QuickSilver Pro OpenAI-compatible LLM models.
 # QUICKSILVERPRO_API_KEY=your_quicksilverpro_api_key
 
