@@ -84,6 +84,9 @@ OPPER_API_KEY=your_opper_api_key
 # AI API (aiapi.network) OpenAI-compatible LLM models.
 # AI_API_KEY=your_ai_api_key
 
+# QuickSilver Pro OpenAI-compatible LLM models.
+# QUICKSILVERPRO_API_KEY=your_quicksilverpro_api_key
+
 # Digital human providers
 
 # Baidu Xiling live avatar and offline video synthesis.

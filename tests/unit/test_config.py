@@ -80,6 +80,14 @@ def test_aiapi_network_template_preserves_container_key(monkeypatch):
     assert config["inference"]["llm"]["hopscotch"]["api_key"] == "hs-hopscotch-test"
 
 
+def test_quicksilverpro_template_preserves_container_key(monkeypatch):
+    monkeypatch.setenv("QUICKSILVERPRO_API_KEY", "sk-quicksilverpro-test")
+    monkeypatch.setenv("TRUSTEDROUTER_API_KEY", "sk-tr-trustedrouter-test")
+    config = load_config("infra/config/cyberverse.yaml")
+    assert config["inference"]["llm"]["quicksilverpro"]["api_key"] == "sk-quicksilverpro-test"
+    assert config["inference"]["llm"]["trustedrouter"]["api_key"] == "sk-tr-trustedrouter-test"
+
+
 def test_load_config_basic():
     config = load_config("infra/config/cyberverse.yaml")
     assert config["server"]["http_port"] == 8080
@@ -195,6 +203,11 @@ def test_load_config_basic():
     assert aiapi_network["base_url"] == "https://api.aiapi.network/v1"
     assert aiapi_network["model"] == "deepseek-v4.1-flash-1214"
     assert aiapi_network["default_headers"] == {"X-Title": "CyberVerse"}
+    quicksilverpro = config["inference"]["llm"]["quicksilverpro"]
+    assert quicksilverpro["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    assert quicksilverpro["base_url"] == "https://api.quicksilverpro.io/v1"
+    assert quicksilverpro["model"] == "deepseek-v4.1-flash-1214"
+    assert quicksilverpro["extra_body"] == {"reasoning_effort": "none"}
     assert "ws_url" not in config["inference"]["tts"]["qwen"]
     assert "ws_url" not in config["inference"]["asr"]["qwen"]
 

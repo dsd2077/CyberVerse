@@ -170,3 +170,9 @@ func TestDisplayComponentNameAIAPINetwork(t *testing.T) {
 		t.Fatalf("expected AI API (aiapi.network), got %q", got)
 	}
 }
+
+func TestDisplayComponentNameQuickSilverPro(t *testing.T) {
+	if got := displayComponentName("quicksilverpro"); got != "QuickSilver Pro" {
+		t.Fatalf("expected QuickSilver Pro, got %q", got)
+	}
+}

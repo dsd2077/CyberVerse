@@ -30,6 +30,7 @@ func TestGetSettingsMasksSecrets(t *testing.T) {
 	const voightKey = "vk-voight-super-secret-123456"
 	const nodecodeKey = "sk-nc-nodecode-super-secret-123456"
 	const aiapiNetworkKey = "aiapi-network-super-secret-123456"
+	const quickSilverProKey = "sk-quicksilverpro-super-secret-123456"
 	const liveKitSecret = "livekit-secret-value-123456"
 	t.Setenv("DASHSCOPE_API_KEY", dashScopeKey)
 	t.Setenv("OPENAI_API_KEY", openAIKey)
@@ -51,6 +52,7 @@ func TestGetSettingsMasksSecrets(t *testing.T) {
 	t.Setenv("VOIGHT_API_KEY", voightKey)
 	t.Setenv("NODECODE_API_KEY", nodecodeKey)
 	t.Setenv("AI_API_KEY", aiapiNetworkKey)
+	t.Setenv("QUICKSILVERPRO_API_KEY", quickSilverProKey)
 	t.Setenv("LIVEKIT_API_SECRET", liveKitSecret)
 
 	r := newTestRouter()
@@ -128,6 +130,9 @@ func TestGetSettingsMasksSecrets(t *testing.T) {
 	if strings.Contains(w.Body.String(), aiapiNetworkKey) {
 		t.Error("GET /settings leaked AI_API_KEY in full")
 	}
+	if strings.Contains(w.Body.String(), quickSilverProKey) {
+		t.Error("GET /settings leaked QUICKSILVERPRO_API_KEY in full")
+	}
 	if strings.Contains(w.Body.String(), liveKitSecret) {
 		t.Error("GET /settings leaked LIVEKIT_API_SECRET in full")
 	}
@@ -154,6 +159,7 @@ func TestGetSettingsMasksSecrets(t *testing.T) {
 		"voight_api_key":           resp.ModelProviders.VoightAPIKey,
 		"nodecode_api_key":         resp.ModelProviders.NodecodeAPIKey,
 		"aiapi_network_api_key":    resp.ModelProviders.AIAPINetworkAPIKey,
+		"quicksilverpro_api_key":   resp.ModelProviders.QuickSilverProAPIKey,
 		"llm.api_key":              resp.LLM.APIKey,
 		"livekit.api_secret":       resp.LiveKit.APISecret,
 	} {

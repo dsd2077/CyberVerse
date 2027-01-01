@@ -195,6 +195,7 @@ export interface ModelProviderSettings {
   voight_api_key: string
   nodecode_api_key: string
   aiapi_network_api_key: string
+  quicksilverpro_api_key: string
 }
 
 export interface InferenceSettings {
