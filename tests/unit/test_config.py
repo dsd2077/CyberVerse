@@ -44,6 +44,14 @@ def test_trustedrouter_template_preserves_container_key(monkeypatch):
     assert config["inference"]["llm"]["hopscotch"]["api_key"] == "hs-hopscotch-test"
 
 
+def test_anubisrouter_template_preserves_container_key(monkeypatch):
+    monkeypatch.setenv("ANUBIS_ROUTER_API_KEY", "anubis-router-test")
+    monkeypatch.setenv("HOPSCOTCH_API_KEY", "hs-hopscotch-test")
+    config = load_config("infra/config/cyberverse.yaml")
+    assert config["inference"]["llm"]["anubisrouter"]["api_key"] == "anubis-router-test"
+    assert config["inference"]["llm"]["hopscotch"]["api_key"] == "hs-hopscotch-test"
+
+
 def test_load_config_basic():
     config = load_config("infra/config/cyberverse.yaml")
     assert config["server"]["http_port"] == 8080
@@ -138,6 +146,10 @@ def test_load_config_basic():
     assert trustedrouter["base_url"] == "https://api.trustedrouter.com/v1"
     assert trustedrouter["model"] == "deepseek/deepseek-v4-flash"
     assert trustedrouter["default_headers"] == {"X-Title": "CyberVerse"}
+    anubisrouter = config["inference"]["llm"]["anubisrouter"]
+    assert anubisrouter["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    assert anubisrouter["base_url"] == "https://api.anubisrouter.com/v1"
+    assert anubisrouter["model"] == "deepseek/deepseek-v4.1-flash"
     assert "ws_url" not in config["inference"]["tts"]["qwen"]
     assert "ws_url" not in config["inference"]["asr"]["qwen"]
 
