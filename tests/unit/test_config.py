@@ -60,6 +60,12 @@ def test_haryai_template_preserves_container_key(monkeypatch):
     assert config["inference"]["llm"]["hopscotch"]["api_key"] == "hs-hopscotch-test"
 
 
+def test_voight_template_preserves_container_key(monkeypatch):
+    monkeypatch.setenv("VOIGHT_API_KEY", "vk-voight-test")
+    config = load_config("infra/config/cyberverse.yaml")
+    assert config["inference"]["llm"]["voight"]["api_key"] == "vk-voight-test"
+
+
 def test_load_config_basic():
     config = load_config("infra/config/cyberverse.yaml")
     assert config["server"]["http_port"] == 8080
@@ -162,6 +168,10 @@ def test_load_config_basic():
     assert haryai["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
     assert haryai["base_url"] == "https://api.haryai.com/v1"
     assert haryai["model"] == "deepseek-flash"
+    voight = config["inference"]["llm"]["voight"]
+    assert voight["plugin_class"] == "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    assert voight["base_url"] == "https://gateway.voight.xyz/v1"
+    assert voight["model"] == "qwen/qwen4-35b-a3b"
     assert "ws_url" not in config["inference"]["tts"]["qwen"]
     assert "ws_url" not in config["inference"]["asr"]["qwen"]
 

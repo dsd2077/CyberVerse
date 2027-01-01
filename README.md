@@ -384,6 +384,20 @@ The built-in `haryai` LLM provider uses `https://api.haryai.com/v1` and
 https://haryai.com/en/dashboard. Select `haryai` as the character's LLM
 component; existing defaults remain unchanged.
 
+Or Voight's OpenAI-compatible LLM models:
+
+```env
+VOIGHT_API_KEY=your_voight_api_key
+```
+
+The built-in `voight` LLM provider uses `https://gateway.voight.xyz/v1` and
+`qwen/qwen4-35b-a3b`; create a key at https://dashboard.voight.xyz/keys.
+To use another model, copy `infra/config/llm_models/voight.yaml` to
+`config/llm_models/` and set `model` to any id from
+https://gateway.voight.xyz/v1/models, for example `qwen/qwen3.8-27b` or
+`z-ai/glm-5.3-flash`. Select `voight` as the character's LLM component;
+existing defaults remain unchanged.
+
 Doubao Voice: follow the [Volcengine quick start](https://www.volcengine.com/docs/6561/2119699?lang=zh) to get **App ID** / **API Key**, then fill in `DOUBAO_APP_ID` / `DOUBAO_ACCESS_TOKEN`.
 
 After the stack is running, you can change API keys and service endpoints from the web UI at **`/settings`** instead of editing `config/env` only.

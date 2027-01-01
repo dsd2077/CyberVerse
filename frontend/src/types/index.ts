@@ -192,6 +192,7 @@ export interface ModelProviderSettings {
   trustedrouter_api_key: string
   anubis_router_api_key: string
   haryai_api_key: string
+  voight_api_key: string
 }
 
 export interface InferenceSettings {

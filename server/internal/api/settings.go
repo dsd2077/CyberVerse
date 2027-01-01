@@ -58,6 +58,7 @@ type ModelProviderSettings struct {
 	TrustedRouterAPIKey    string `json:"trustedrouter_api_key"`
 	AnubisRouterAPIKey     string `json:"anubis_router_api_key"`
 	HaryAIAPIKey           string `json:"haryai_api_key"`
+	VoightAPIKey           string `json:"voight_api_key"`
 }
 
 type LLMSettings struct {
@@ -164,6 +165,7 @@ var settingsFields = []settingsField{
 	{"TRUSTEDROUTER_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.TrustedRouterAPIKey }},
 	{"ANUBIS_ROUTER_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.AnubisRouterAPIKey }},
 	{"HARYAI_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.HaryAIAPIKey }},
+	{"VOIGHT_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.VoightAPIKey }},
 	{"GRPC_INFERENCE_ADDR", false, func(s *SettingsResponse) string { return s.Inference.GRPCAddr }},
 }
 
@@ -218,6 +220,7 @@ func (r *Router) handleGetSettings(w http.ResponseWriter, req *http.Request) {
 			TrustedRouterAPIKey:    os.Getenv("TRUSTEDROUTER_API_KEY"),
 			AnubisRouterAPIKey:     os.Getenv("ANUBIS_ROUTER_API_KEY"),
 			HaryAIAPIKey:           os.Getenv("HARYAI_API_KEY"),
+			VoightAPIKey:           os.Getenv("VOIGHT_API_KEY"),
 		},
 		LLM: LLMSettings{
 			APIKey:      os.Getenv("OPENAI_API_KEY"),
@@ -259,6 +262,7 @@ func (r *Router) handleGetSettings(w http.ResponseWriter, req *http.Request) {
 	resp.ModelProviders.TrustedRouterAPIKey = maskSecret(resp.ModelProviders.TrustedRouterAPIKey)
 	resp.ModelProviders.AnubisRouterAPIKey = maskSecret(resp.ModelProviders.AnubisRouterAPIKey)
 	resp.ModelProviders.HaryAIAPIKey = maskSecret(resp.ModelProviders.HaryAIAPIKey)
+	resp.ModelProviders.VoightAPIKey = maskSecret(resp.ModelProviders.VoightAPIKey)
 	resp.LLM.APIKey = maskSecret(resp.LLM.APIKey)
 	writeJSON(w, http.StatusOK, resp)
 }

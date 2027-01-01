@@ -152,3 +152,9 @@ func TestDisplayComponentNameHaryAI(t *testing.T) {
 		t.Fatalf("expected HaryAI, got %q", got)
 	}
 }
+
+func TestDisplayComponentNameVoight(t *testing.T) {
+	if got := displayComponentName("voight"); got != "Voight" {
+		t.Fatalf("expected Voight, got %q", got)
+	}
+}

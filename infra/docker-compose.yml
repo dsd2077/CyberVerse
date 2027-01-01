@@ -67,6 +67,7 @@ services:
       - TRUSTEDROUTER_API_KEY=${TRUSTEDROUTER_API_KEY:-}
       - ANUBIS_ROUTER_API_KEY=${ANUBIS_ROUTER_API_KEY:-}
       - HARYAI_API_KEY=${HARYAI_API_KEY:-}
+      - VOIGHT_API_KEY=${VOIGHT_API_KEY:-}
       - CYBERVERSE_DATA_DIR=/app/data
     volumes:
       - ../checkpoints:/app/checkpoints
