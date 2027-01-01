@@ -60,6 +60,7 @@ type ModelProviderSettings struct {
 	HaryAIAPIKey           string `json:"haryai_api_key"`
 	VoightAPIKey           string `json:"voight_api_key"`
 	NodecodeAPIKey         string `json:"nodecode_api_key"`
+	AIAPINetworkAPIKey     string `json:"aiapi_network_api_key"`
 }
 
 type LLMSettings struct {
@@ -168,6 +169,7 @@ var settingsFields = []settingsField{
 	{"HARYAI_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.HaryAIAPIKey }},
 	{"VOIGHT_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.VoightAPIKey }},
 	{"NODECODE_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.NodecodeAPIKey }},
+	{"AI_API_KEY", true, func(s *SettingsResponse) string { return s.ModelProviders.AIAPINetworkAPIKey }},
 	{"GRPC_INFERENCE_ADDR", false, func(s *SettingsResponse) string { return s.Inference.GRPCAddr }},
 }
 
@@ -224,6 +226,7 @@ func (r *Router) handleGetSettings(w http.ResponseWriter, req *http.Request) {
 			HaryAIAPIKey:           os.Getenv("HARYAI_API_KEY"),
 			VoightAPIKey:           os.Getenv("VOIGHT_API_KEY"),
 			NodecodeAPIKey:         os.Getenv("NODECODE_API_KEY"),
+			AIAPINetworkAPIKey:     os.Getenv("AI_API_KEY"),
 		},
 		LLM: LLMSettings{
 			APIKey:      os.Getenv("OPENAI_API_KEY"),
@@ -267,6 +270,7 @@ func (r *Router) handleGetSettings(w http.ResponseWriter, req *http.Request) {
 	resp.ModelProviders.HaryAIAPIKey = maskSecret(resp.ModelProviders.HaryAIAPIKey)
 	resp.ModelProviders.VoightAPIKey = maskSecret(resp.ModelProviders.VoightAPIKey)
 	resp.ModelProviders.NodecodeAPIKey = maskSecret(resp.ModelProviders.NodecodeAPIKey)
+	resp.ModelProviders.AIAPINetworkAPIKey = maskSecret(resp.ModelProviders.AIAPINetworkAPIKey)
 	resp.LLM.APIKey = maskSecret(resp.LLM.APIKey)
 	writeJSON(w, http.StatusOK, resp)
 }

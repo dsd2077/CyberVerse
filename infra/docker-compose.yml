@@ -69,6 +69,7 @@ services:
       - HARYAI_API_KEY=${HARYAI_API_KEY:-}
       - VOIGHT_API_KEY=${VOIGHT_API_KEY:-}
       - NODECODE_API_KEY=${NODECODE_API_KEY:-}
+      - AI_API_KEY=${AI_API_KEY:-}
       - CYBERVERSE_DATA_DIR=/app/data
     volumes:
       - ../checkpoints:/app/checkpoints

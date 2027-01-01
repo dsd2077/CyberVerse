@@ -164,3 +164,9 @@ func TestDisplayComponentNameNodecode(t *testing.T) {
 		t.Fatalf("expected Nodecode, got %q", got)
 	}
 }
+
+func TestDisplayComponentNameAIAPINetwork(t *testing.T) {
+	if got := displayComponentName("aiapi-network"); got != "AI API (aiapi.network)" {
+		t.Fatalf("expected AI API (aiapi.network), got %q", got)
+	}
+}

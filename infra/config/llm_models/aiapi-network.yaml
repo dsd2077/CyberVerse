@@ -1,0 +1,8 @@
+aiapi-network:
+    plugin_class: "inference.plugins.llm.openai_plugin.OpenAILLMPlugin"
+    api_key: "${AI_API_KEY}"
+    base_url: "https://api.aiapi.network/v1"
+    model: "deepseek-v4.1-flash-1214"
+    temperature: 0.7
+    default_headers:
+        X-Title: "CyberVerse"

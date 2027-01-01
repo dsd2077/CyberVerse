@@ -81,6 +81,9 @@ OPPER_API_KEY=your_opper_api_key
 # Nodecode OpenAI-compatible LLM model.
 # NODECODE_API_KEY=your_nodecode_api_key
 
+# AI API (aiapi.network) OpenAI-compatible LLM models.
+# AI_API_KEY=your_ai_api_key
+
 # Digital human providers
 
 # Baidu Xiling live avatar and offline video synthesis.

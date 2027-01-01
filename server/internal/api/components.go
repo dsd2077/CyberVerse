@@ -262,6 +262,8 @@ func displayComponentName(id string) string {
 		return "Voight"
 	case "nodecode":
 		return "Nodecode"
+	case "aiapi-network":
+		return "AI API (aiapi.network)"
 	case "whisper":
 		return "Whisper"
 	case "funasr":

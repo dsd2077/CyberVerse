@@ -30,6 +30,7 @@ export const useSettingsStore = defineStore('settings', () => {
       s.model_providers?.haryai_api_key ||
       s.model_providers?.voight_api_key ||
       s.model_providers?.nodecode_api_key ||
+      s.model_providers?.aiapi_network_api_key ||
       s.doubao.api_key ||
       s.doubao.access_token
     )
