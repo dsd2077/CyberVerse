@@ -141,6 +141,30 @@ func TestDisplayComponentNameTrustedRouter(t *testing.T) {
 	}
 }
 
+func TestDisplayComponentNameAnubisRouter(t *testing.T) {
+	if got := displayComponentName("anubisrouter"); got != "Anubis Router" {
+		t.Fatalf("expected Anubis Router, got %q", got)
+	}
+}
+
+func TestDisplayComponentNameHaryAI(t *testing.T) {
+	if got := displayComponentName("haryai"); got != "HaryAI" {
+		t.Fatalf("expected HaryAI, got %q", got)
+	}
+}
+
+func TestDisplayComponentNameVoight(t *testing.T) {
+	if got := displayComponentName("voight"); got != "Voight" {
+		t.Fatalf("expected Voight, got %q", got)
+	}
+}
+
+func TestDisplayComponentNameNodecode(t *testing.T) {
+	if got := displayComponentName("nodecode"); got != "Nodecode" {
+		t.Fatalf("expected Nodecode, got %q", got)
+	}
+}
+
 func TestDisplayComponentNameAIAPINetwork(t *testing.T) {
 	if got := displayComponentName("aiapi-network"); got != "AI API (aiapi.network)" {
 		t.Fatalf("expected AI API (aiapi.network), got %q", got)

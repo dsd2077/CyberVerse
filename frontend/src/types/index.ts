@@ -190,6 +190,10 @@ export interface ModelProviderSettings {
   hopscotch_api_key: string
   aigrow_api_key: string
   trustedrouter_api_key: string
+  anubis_router_api_key: string
+  haryai_api_key: string
+  voight_api_key: string
+  nodecode_api_key: string
   aiapi_network_api_key: string
 }
 

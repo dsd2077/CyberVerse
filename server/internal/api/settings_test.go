@@ -25,6 +25,10 @@ func TestGetSettingsMasksSecrets(t *testing.T) {
 	const hopscotchKey = "hs-hopscotch-super-secret-123456"
 	const aigrowKey = "gw-aigrow-super-secret-123456"
 	const trustedRouterKey = "sk-tr-trustedrouter-super-secret-123456"
+	const anubisRouterKey = "anubis-router-super-secret-123456"
+	const haryAIKey = "sk-haryai-super-secret-123456"
+	const voightKey = "vk-voight-super-secret-123456"
+	const nodecodeKey = "sk-nc-nodecode-super-secret-123456"
 	const aiapiNetworkKey = "aiapi-network-super-secret-123456"
 	const liveKitSecret = "livekit-secret-value-123456"
 	t.Setenv("DASHSCOPE_API_KEY", dashScopeKey)
@@ -42,6 +46,10 @@ func TestGetSettingsMasksSecrets(t *testing.T) {
 	t.Setenv("HOPSCOTCH_API_KEY", hopscotchKey)
 	t.Setenv("AIGROW_API_KEY", aigrowKey)
 	t.Setenv("TRUSTEDROUTER_API_KEY", trustedRouterKey)
+	t.Setenv("ANUBIS_ROUTER_API_KEY", anubisRouterKey)
+	t.Setenv("HARYAI_API_KEY", haryAIKey)
+	t.Setenv("VOIGHT_API_KEY", voightKey)
+	t.Setenv("NODECODE_API_KEY", nodecodeKey)
 	t.Setenv("AI_API_KEY", aiapiNetworkKey)
 	t.Setenv("LIVEKIT_API_SECRET", liveKitSecret)
 
@@ -105,6 +113,18 @@ func TestGetSettingsMasksSecrets(t *testing.T) {
 	if strings.Contains(w.Body.String(), trustedRouterKey) {
 		t.Error("GET /settings leaked TRUSTEDROUTER_API_KEY in full")
 	}
+	if strings.Contains(w.Body.String(), anubisRouterKey) {
+		t.Error("GET /settings leaked ANUBIS_ROUTER_API_KEY in full")
+	}
+	if strings.Contains(w.Body.String(), haryAIKey) {
+		t.Error("GET /settings leaked HARYAI_API_KEY in full")
+	}
+	if strings.Contains(w.Body.String(), voightKey) {
+		t.Error("GET /settings leaked VOIGHT_API_KEY in full")
+	}
+	if strings.Contains(w.Body.String(), nodecodeKey) {
+		t.Error("GET /settings leaked NODECODE_API_KEY in full")
+	}
 	if strings.Contains(w.Body.String(), aiapiNetworkKey) {
 		t.Error("GET /settings leaked AI_API_KEY in full")
 	}
@@ -129,6 +149,10 @@ func TestGetSettingsMasksSecrets(t *testing.T) {
 		"hopscotch_api_key":        resp.ModelProviders.HopscotchAPIKey,
 		"aigrow_api_key":           resp.ModelProviders.AigrowAPIKey,
 		"trustedrouter_api_key":    resp.ModelProviders.TrustedRouterAPIKey,
+		"anubis_router_api_key":    resp.ModelProviders.AnubisRouterAPIKey,
+		"haryai_api_key":           resp.ModelProviders.HaryAIAPIKey,
+		"voight_api_key":           resp.ModelProviders.VoightAPIKey,
+		"nodecode_api_key":         resp.ModelProviders.NodecodeAPIKey,
 		"aiapi_network_api_key":    resp.ModelProviders.AIAPINetworkAPIKey,
 		"llm.api_key":              resp.LLM.APIKey,
 		"livekit.api_secret":       resp.LiveKit.APISecret,
