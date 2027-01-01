@@ -26,6 +26,7 @@ func TestGetSettingsMasksSecrets(t *testing.T) {
 	const aigrowKey = "gw-aigrow-super-secret-123456"
 	const trustedRouterKey = "sk-tr-trustedrouter-super-secret-123456"
 	const anubisRouterKey = "anubis-router-super-secret-123456"
+	const haryAIKey = "sk-haryai-super-secret-123456"
 	const liveKitSecret = "livekit-secret-value-123456"
 	t.Setenv("DASHSCOPE_API_KEY", dashScopeKey)
 	t.Setenv("OPENAI_API_KEY", openAIKey)
@@ -43,6 +44,7 @@ func TestGetSettingsMasksSecrets(t *testing.T) {
 	t.Setenv("AIGROW_API_KEY", aigrowKey)
 	t.Setenv("TRUSTEDROUTER_API_KEY", trustedRouterKey)
 	t.Setenv("ANUBIS_ROUTER_API_KEY", anubisRouterKey)
+	t.Setenv("HARYAI_API_KEY", haryAIKey)
 	t.Setenv("LIVEKIT_API_SECRET", liveKitSecret)
 
 	r := newTestRouter()
@@ -108,6 +110,9 @@ func TestGetSettingsMasksSecrets(t *testing.T) {
 	if strings.Contains(w.Body.String(), anubisRouterKey) {
 		t.Error("GET /settings leaked ANUBIS_ROUTER_API_KEY in full")
 	}
+	if strings.Contains(w.Body.String(), haryAIKey) {
+		t.Error("GET /settings leaked HARYAI_API_KEY in full")
+	}
 	if strings.Contains(w.Body.String(), liveKitSecret) {
 		t.Error("GET /settings leaked LIVEKIT_API_SECRET in full")
 	}
@@ -130,6 +135,7 @@ func TestGetSettingsMasksSecrets(t *testing.T) {
 		"aigrow_api_key":           resp.ModelProviders.AigrowAPIKey,
 		"trustedrouter_api_key":    resp.ModelProviders.TrustedRouterAPIKey,
 		"anubis_router_api_key":    resp.ModelProviders.AnubisRouterAPIKey,
+		"haryai_api_key":           resp.ModelProviders.HaryAIAPIKey,
 		"llm.api_key":              resp.LLM.APIKey,
 		"livekit.api_secret":       resp.LiveKit.APISecret,
 	} {

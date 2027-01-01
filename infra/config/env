@@ -72,6 +72,9 @@ OPPER_API_KEY=your_opper_api_key
 # Anubis Router OpenAI-compatible LLM models.
 # ANUBIS_ROUTER_API_KEY=your_anubis_router_api_key
 
+# HaryAI OpenAI-compatible LLM models.
+# HARYAI_API_KEY=your_haryai_api_key
+
 # Digital human providers
 
 # Baidu Xiling live avatar and offline video synthesis.

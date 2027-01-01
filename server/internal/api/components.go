@@ -256,6 +256,8 @@ func displayComponentName(id string) string {
 		return "TrustedRouter"
 	case "anubisrouter":
 		return "Anubis Router"
+	case "haryai":
+		return "HaryAI"
 	case "whisper":
 		return "Whisper"
 	case "funasr":

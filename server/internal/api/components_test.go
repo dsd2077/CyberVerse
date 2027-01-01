@@ -146,3 +146,9 @@ func TestDisplayComponentNameAnubisRouter(t *testing.T) {
 		t.Fatalf("expected Anubis Router, got %q", got)
 	}
 }
+
+func TestDisplayComponentNameHaryAI(t *testing.T) {
+	if got := displayComponentName("haryai"); got != "HaryAI" {
+		t.Fatalf("expected HaryAI, got %q", got)
+	}
+}

@@ -191,6 +191,7 @@ export interface ModelProviderSettings {
   aigrow_api_key: string
   trustedrouter_api_key: string
   anubis_router_api_key: string
+  haryai_api_key: string
 }
 
 export interface InferenceSettings {
