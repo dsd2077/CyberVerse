@@ -311,6 +311,29 @@ TRUSTEDROUTER_API_KEY=your_trustedrouter_api_key
 `temperature`，请选择 `supported_parameters` 中包含该参数的模型。
 在角色的 LLM 组件中选择 `trustedrouter` 即可，现有默认配置保持不变。
 
+或者使用 Anubis Router 的 OpenAI 兼容 LLM：
+
+```env
+ANUBIS_ROUTER_API_KEY=your_anubis_router_api_key
+```
+
+内置的 `anubisrouter` LLM provider 使用 `https://api.anubisrouter.com/v1` 和
+`deepseek/deepseek-v4.1-flash`。模型 ID 格式为 `厂商/模型`，列表见
+https://anubisrouter.com/models，可在 https://anubisrouter.com/console/keys 创建 API Key。
+CyberVerse 始终会发送 `temperature`，而最新的 Claude 模型不接受该参数，请选择接受它的模型。
+在角色的 LLM 组件中选择 `anubisrouter` 即可，现有默认配置保持不变。
+
+或者使用 HaryAI 的 OpenAI 兼容 LLM：
+
+```env
+HARYAI_API_KEY=your_haryai_api_key
+```
+
+内置的 `haryai` LLM provider 使用 `https://api.haryai.com/v1` 和
+`deepseek-flash`。HaryAI 是预付费的第三方网关，可在
+https://haryai.com/zh/dashboard 创建 API Key。在角色的 LLM 组件中选择 `haryai` 即可，
+现有默认配置保持不变。
+
 或者使用 Voight 的 OpenAI 兼容 LLM：
 
 ```env

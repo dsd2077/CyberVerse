@@ -69,6 +69,12 @@ OPPER_API_KEY=your_opper_api_key
 # TrustedRouter OpenAI-compatible LLM models.
 # TRUSTEDROUTER_API_KEY=your_trustedrouter_api_key
 
+# Anubis Router OpenAI-compatible LLM models.
+# ANUBIS_ROUTER_API_KEY=your_anubis_router_api_key
+
+# HaryAI OpenAI-compatible LLM models.
+# HARYAI_API_KEY=your_haryai_api_key
+
 # Voight OpenAI-compatible LLM models.
 # VOIGHT_API_KEY=your_voight_api_key
 
